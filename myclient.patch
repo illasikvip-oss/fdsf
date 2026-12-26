@@ -1,0 +1,3360 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c2e092c..07dbd1c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2651,6 +2651,11 @@ if(CLIENT)
+     assets.cpp
+     component.cpp
+     component.h
++    components/autofly.cpp
++    components/autofly.h
++    components/autofly_hammer.h
++    components/autofly_logic.h
++    components/autofly_tricks.h
+     components/background.cpp
+     components/background.h
+     components/binds.cpp
+@@ -2715,6 +2720,7 @@ if(CLIENT)
+     components/menus_ingame_touch_controls.cpp
+     components/menus_ingame_touch_controls.h
+     components/menus_settings.cpp
++    components/menus_settings_myclient.cpp
+     components/menus_settings_appearance.cpp
+     components/menus_settings_assets.cpp
+     components/menus_settings_controls.cpp
+@@ -2734,6 +2740,9 @@ if(CLIENT)
+     components/motd.h
+     components/multiview.cpp
+     components/multiview.h
++    components/myvisuals.cpp
++    components/myvisuals_epic.cpp
++    components/myvisuals.h
+     components/nameplates.cpp
+     components/nameplates.h
+     components/particles.cpp
+diff --git a/src/engine/shared/config_variables.h b/src/engine/shared/config_variables.h
+index a714bf6..231d482 100644
+--- a/src/engine/shared/config_variables.h
++++ b/src/engine/shared/config_variables.h
+@@ -227,7 +227,42 @@ MACRO_CONFIG_STR(ClDummy7SkinEyes, dummy7_skin_eyes, protocol7::MAX_SKIN_ARRAY_S
+ // MACRO_CONFIG_STR(ClCensorUrl, cl_censor_url, 100, "https://info.ddnet.org/censor.json", CFGFLAG_CLIENT | CFGFLAG_SAVE, "URL used to download words to censor (must start with https://)")
+ 
+ MACRO_CONFIG_INT(UiPage, ui_page, 6, 6, 13, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Interface page")
+-MACRO_CONFIG_INT(UiSettingsPage, ui_settings_page, 0, 0, 10, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Interface settings page")
++MACRO_CONFIG_INT(ClVisTrails, cl_vis_trails, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Neon trails")
++MACRO_CONFIG_INT(ClVisHammer, cl_vis_hammer, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Hammer lightning")
++MACRO_CONFIG_INT(ClVisHook, cl_vis_hook, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Glowing hook")
++MACRO_CONFIG_INT(ClVisAura, cl_vis_aura, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Aura around own tees")
++MACRO_CONFIG_INT(ClVisWings, cl_vis_wings, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Wings")
++MACRO_CONFIG_INT(ClVisHalo, cl_vis_halo, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Halo")
++MACRO_CONFIG_INT(ClVisJump, cl_vis_jump, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Jump wave")
++MACRO_CONFIG_INT(ClVisSpace, cl_vis_space, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Space overlay with stars")
++MACRO_CONFIG_INT(ClVisGhost, cl_vis_ghost, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Ghost copies behind own tees")
++MACRO_CONFIG_INT(ClVisCircle, cl_vis_circle, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Magic circle for SwapFly / HangFly")
++MACRO_CONFIG_INT(ClVisLink, cl_vis_link, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Electric link to the dummy")
++MACRO_CONFIG_INT(ClVisBlast, cl_vis_blast, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Hammer blast waves")
++MACRO_CONFIG_INT(ClVisShake, cl_vis_shake, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Small camera shake on hammer blasts")
++MACRO_CONFIG_INT(ClVisMap, cl_vis_map, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Glowing block edges nearby")
++MACRO_CONFIG_INT(ClVisDeath, cl_vis_death, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Death animation")
++MACRO_CONFIG_INT(ClVisNoHit, cl_vis_nohit, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Hide the resource pack hammer hit sprite")
++MACRO_CONFIG_INT(ClVisTear, cl_vis_tear, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Crack and ripples when a tee enters freeze")
++MACRO_CONFIG_INT(ClVisIce, cl_vis_ice, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Ice crystal on frozen tees")
++MACRO_CONFIG_INT(ClVisDragons, cl_vis_dragons, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Two neon dragons")
++MACRO_CONFIG_INT(ClVisAnime, cl_vis_anime, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "ALED frame")
++MACRO_CONFIG_INT(ClVisCombo, cl_vis_combo, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Combo effects")
++MACRO_CONFIG_INT(ClVisPhoenix, cl_vis_phoenix, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Phoenix wings")
++MACRO_CONFIG_INT(ClVisStorm, cl_vis_storm, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Thunderstorm")
++MACRO_CONFIG_INT(ClVisPlanets, cl_vis_planets, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Orbiting planets")
++MACRO_CONFIG_INT(ClVisColor, cl_vis_color, 0, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Effect colors: 0 neon, 1 rainbow, 2 fire")
++MACRO_CONFIG_INT(ClVisParticles, cl_vis_particles, 0, 0, 4, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Particles: 0 off, 1 sparks, 2 stars, 3 snow, 4 hearts")
++MACRO_CONFIG_INT(ClAutoflyArrowSpeed, cl_autofly_arrow_speed, 7, 1, 16, CFGFLAG_CLIENT | CFGFLAG_SAVE, "SwapFly / HangFly: how fast the arrows move the spot")
++MACRO_CONFIG_INT(ClAutoflyMode, cl_autofly_mode, 1, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly speed: 0 calm, 1 normal, 2 fast")
++MACRO_CONFIG_INT(ClAutoflyMarker, cl_autofly_marker, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Draw the AutoFly target marker")
++MACRO_CONFIG_INT(ClAutoflyTrailLength, cl_autofly_trail_length, 50, 5, 200, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Trail length in ticks")
++MACRO_CONFIG_INT(ClAutoflySamples, cl_autofly_samples, 150, 20, 600, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly variants tried per tick")
++MACRO_CONFIG_INT(ClAutoflyBudget, cl_autofly_budget, 8, 1, 15, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly CPU time limit per tick (ms)")
++MACRO_CONFIG_INT(ClAutoflyDeadzone, cl_autofly_deadzone, 90, 32, 300, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly hover radius")
++MACRO_CONFIG_INT(ClAutoflyStagger, cl_autofly_stagger, 3, 1, 10, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly ticks between actions of the two tees")
++MACRO_CONFIG_INT(ClAutoflyManualMs, cl_autofly_manual_ms, 500, 0, 2000, CFGFLAG_CLIENT | CFGFLAG_SAVE, "AutoFly pause after manual input (ms)")
++MACRO_CONFIG_INT(UiSettingsPage, ui_settings_page, 0, 0, 11, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Interface settings page")
+ MACRO_CONFIG_INT(UiToolboxPage, ui_toolbox_page, 0, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Toolbox page")
+ MACRO_CONFIG_STR(UiServerAddress, ui_server_address, 1024, "localhost:8303", CFGFLAG_CLIENT | CFGFLAG_SAVE | CFGFLAG_INSENSITIVE, "Interface server address")
+ MACRO_CONFIG_INT(UiMousesens, ui_mousesens, 200, 1, 100000, CFGFLAG_SAVE | CFGFLAG_CLIENT, "Mouse sensitivity for menus/editor")
+diff --git a/src/game/client/components/autofly.cpp b/src/game/client/components/autofly.cpp
+new file mode 100644
+index 0000000..f515f4b
+--- /dev/null
++++ b/src/game/client/components/autofly.cpp
+@@ -0,0 +1,1026 @@
++#include "autofly.h"
++
++#include <base/math.h>
++#include <base/mem.h>
++#include <base/net.h>
++#include <base/time.h>
++
++#include <engine/client.h>
++#include <engine/graphics.h>
++#include <engine/input.h>
++#include <engine/keys.h>
++#include <engine/shared/config.h>
++
++#include <game/client/gameclient.h>
++#include <game/client/prediction/entities/character.h>
++#include <game/collision.h>
++#include <game/mapitems.h>
++
++#include <cstdint>
++#include <iterator>
++
++
++static const struct
++{
++	int m_Type;
++	const char *m_pCommand;
++	const char *m_pName;
++} gs_aStyles[] = {
++	{CAutoFly::TYPE_KINTA, "kintafly_toggle", "Кинта"},
++	{CAutoFly::TYPE_SPEED, "speedfly_toggle", "Спидфлай"},
++	{CAutoFly::TYPE_PSEUDOFLY, "autopseudo_toggle", "Псевдофлай"},
++	{CAutoFly::TYPE_HOOK, "hookfly_toggle", "Хукфлай"},
++	{CAutoFly::TYPE_TRIPLE, "triplefly_toggle", "Триплфлай"},
++};
++
++static bool TileAt(CCollision *pCollision, vec2 Pos, int Tile)
++{
++	const int Index = pCollision->GetPureMapIndex(Pos);
++	return pCollision->GetTileIndex(Index) == Tile || pCollision->GetFrontTileIndex(Index) == Tile;
++}
++
++bool CAutoFly::CModel::Freezing(vec2 Pos) const
++{
++	return TileAt(m_pCollision, Pos, TILE_FREEZE);
++}
++
++bool CAutoFly::CModel::Fatal(int i) const
++{
++	const vec2 Pos = m_aCore[i].m_Pos;
++	return TileAt(m_pCollision, Pos, TILE_DEATH) || TileAt(m_pCollision, Pos, TILE_DFREEZE) || TileAt(m_pCollision, Pos, TILE_LFREEZE);
++}
++
++void CAutoFly::CModel::Link()
++{
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		m_aCore[i].SetCoreWorld(&m_World, m_pCollision, m_pTeams);
++		m_World.m_apCharacters[m_aId[i]] = &m_aCore[i];
++	}
++}
++
++CAutoFly::CModel &CAutoFly::CModel::operator=(const CModel &Other)
++{
++	if(this == &Other)
++		return *this;
++	for(int i = 0; i < m_NumTees; i++)
++		m_World.m_apCharacters[m_aId[i]] = nullptr;
++	m_NumTees = Other.m_NumTees;
++	m_pCollision = Other.m_pCollision;
++	m_pTeams = Other.m_pTeams;
++	for(int i = 0; i < 2; i++)
++	{
++		m_aReload[i] = Other.m_aReload[i];
++		m_aPending[i] = Other.m_aPending[i];
++		m_aFrozen[i] = Other.m_aFrozen[i];
++		m_aPrevPos[i] = Other.m_aPrevPos[i];
++		m_aId[i] = Other.m_aId[i];
++		if(i < m_NumTees)
++			m_aCore[i] = Other.m_aCore[i];
++	}
++	Link();
++	return *this;
++}
++
++void CAutoFly::CModel::Init(CCollision *pCollision, CTeamsCore *pTeams, const CCharacterCore &Main, int MainId, const CCharacterCore *pDummy, int DummyId)
++{
++	for(int i = 0; i < m_NumTees; i++)
++		m_World.m_apCharacters[m_aId[i]] = nullptr;
++	m_pCollision = pCollision;
++	m_pTeams = pTeams;
++	m_NumTees = pDummy ? 2 : 1;
++	m_aCore[0] = Main;
++	m_aId[0] = MainId;
++	if(pDummy)
++	{
++		m_aCore[1] = *pDummy;
++		m_aId[1] = DummyId;
++	}
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		m_aCore[i].m_Id = m_aId[i];
++		m_aFrozen[i] = false;
++		m_aPrevPos[i] = m_aCore[i].m_Pos;
++		m_aReload[i] = 0;
++		m_aPending[i] = false;
++		m_aCore[i].SetAntiPingInterfereCallback([](int, bool) {});
++	}
++	Link();
++}
++
++bool CAutoFly::CModel::Danger(int i) const
++{
++	const vec2 Pos = m_aCore[i].m_Pos;
++	const int Index = m_pCollision->GetPureMapIndex(Pos);
++	for(const int Tile : {m_pCollision->GetTileIndex(Index), m_pCollision->GetFrontTileIndex(Index)})
++	{
++		if(Tile == TILE_DEATH || Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE)
++			return true;
++	}
++	return false;
++}
++
++bool CAutoFly::CModel::Grounded(int i) const
++{
++	return m_pCollision->IsOnGround(m_aCore[i].m_Pos, CCharacterCore::PhysicalSize());
++}
++
++// keep the goal a few tiles above the floor, unless the corridor is too low
++vec2 CAutoFly::CModel::LiftTarget(vec2 Target) const
++{
++	const float Height = 160.0f;
++	for(float Down = 0.0f; Down <= Height; Down += 16.0f)
++	{
++		if(!m_pCollision->CheckPoint(Target + vec2(0, Down)))
++			continue;
++		const float Floor = Target.y + Down;
++		float Free = 16.0f;
++		while(Free < Height * 2.0f && !m_pCollision->CheckPoint(Target.x, Floor - 16.0f - Free))
++			Free += 16.0f;
++		return vec2(Target.x, Floor - std::min(Height, Free / 2.0f + 16.0f));
++	}
++	return Target;
++}
++
++// same reach as the server: hit sphere in front of the tee, plus a small margin
++bool CAutoFly::CModel::CanHammer(int i) const
++{
++	return m_NumTees > 1 && !m_aFrozen[i] && m_aReload[i] == 0 && distance(m_aCore[i].m_Pos + m_aCore[i].m_Vel, m_aCore[i ^ 1].m_Pos + m_aCore[i ^ 1].m_Vel) < 55.0f;
++}
++
++void CAutoFly::CModel::Step(const autofly::SCmd (&aCmd)[2])
++{
++	// In the game a swing lands one tick after the input that made it, before the
++	// movement of that tick, with the positions of that moment.
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		if(m_aPending[i] && m_NumTees > 1 && !m_aFrozen[i] && distance(m_aCore[i].m_Pos, m_aCore[i ^ 1].m_Pos) < 62.0f)
++		{
++			CCharacterCore &Target = m_aCore[i ^ 1];
++			const vec2 Delta = Target.m_Pos - m_aCore[i].m_Pos;
++			const vec2 Dir = length(Delta) > 0.0f ? normalize(Delta) : vec2(0, -1);
++			Target.m_Vel += (vec2(0, -1) + normalize(Dir + vec2(0, -1.1f)) * 10.0f) * m_aCore[i].m_Tuning.m_HammerStrength;
++			m_aFrozen[i ^ 1] = false; // a hammer hit unfreezes
++		}
++		m_aPending[i] = false;
++		if(m_aReload[i] > 0)
++			m_aReload[i]--;
++		if(aCmd[i].m_Hammer && CanHammer(i) && (!aCmd[i].m_Save || m_aFrozen[i ^ 1]))
++		{
++			m_aPending[i] = true;
++			m_aReload[i] = (int)(m_aCore[i].m_Tuning.m_HammerHitFireDelay * SERVER_TICK_SPEED / 1000) + 1;
++		}
++	}
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		CCharacterCore &Core = m_aCore[i];
++		const CCharacterCore &Partner = m_aCore[m_NumTees > 1 ? i ^ 1 : i];
++		Core.m_Input.m_Direction = aCmd[i].m_Direction;
++		Core.m_Input.m_Jump = aCmd[i].m_Jump;
++		// the aim only matters on the tick the hook is launched
++		if(aCmd[i].m_Hook && Core.m_HookState == HOOK_IDLE)
++		{
++			const vec2 Aim = autofly::AimVector(aCmd[i].m_AimMode, Core.m_Pos, Partner.m_Pos, Partner.m_Vel);
++			Core.m_Input.m_TargetX = (int)Aim.x;
++			Core.m_Input.m_TargetY = (int)Aim.y;
++		}
++		Core.m_Input.m_Hook = aCmd[i].m_Hook;
++		if(m_aFrozen[i]) // a frozen tee ignores its input
++			Core.m_Input.m_Direction = Core.m_Input.m_Jump = Core.m_Input.m_Hook = 0;
++		Core.Tick(true, false);
++	}
++	// Same order as the server: freeze tiles are applied before the movement of this
++	// tick, so a tee that has just entered freeze can still hammer on the next tick.
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		const vec2 From = m_aPrevPos[i], To = m_aCore[i].m_Pos;
++		const float Steps = std::max(1.0f, distance(From, To) / 8.0f);
++		for(float k = 0; k <= Steps; k++)
++			if(Freezing(mix(From, To, k / Steps)))
++				m_aFrozen[i] = true;
++		m_aPrevPos[i] = To;
++	}
++	for(int i = 0; i < m_NumTees; i++)
++		m_aCore[i].TickDeferred();
++	for(int i = 0; i < m_NumTees; i++)
++	{
++		m_aCore[i].Move();
++		m_aCore[i].Quantize();
++	}
++}
++
++void CAutoFly::OnConsoleInit()
++{
++	Console()->Register("autofly", "?i[0|1]", CFGFLAG_CLIENT, ConAutoFly, this, "Hammerfly to the free camera on/off (local servers only)");
++	Console()->Register("autofly_toggle", "", CFGFLAG_CLIENT, ConToggle, this, "Toggle hammerfly (local servers only)");
++	Console()->Register("swapfly_toggle", "", CFGFLAG_CLIENT, ConSwapFly, this, "Toggle swap show around one spot (local servers only)");
++	Console()->Register("hangfly_toggle", "", CFGFLAG_CLIENT, ConHangFly, this, "Toggle hanging on one spot, arrows move it (local servers only)");
++	static void *s_aapStyle[std::size(gs_aStyles)][2];
++	for(size_t i = 0; i < std::size(gs_aStyles); i++)
++	{
++		s_aapStyle[i][0] = this;
++		s_aapStyle[i][1] = (void *)(intptr_t)gs_aStyles[i].m_Type;
++		Console()->Register(gs_aStyles[i].m_pCommand, "", CFGFLAG_CLIENT, ConStyle, s_aapStyle[i], "Toggle flight style (local servers only)");
++	}
++	Console()->Register("autoaled_toggle", "", CFGFLAG_CLIENT, ConAutoAled, this, "Toggle automatic aled hits while flying by hand (local servers only)");
++	Console()->Register("pseudo_toggle", "", CFGFLAG_CLIENT, ConPseudo, this, "Toggle the pseudofly hammer helper (local servers only)");
++	Console()->Register("showfly", "?i[0|1]", CFGFLAG_CLIENT, ConShowFly, this, "Hook flight to the cursor on/off (local servers only)");
++	Console()->Register("showfly_toggle", "", CFGFLAG_CLIENT, ConShowToggle, this, "Toggle hook flight (local servers only)");
++}
++
++void CAutoFly::ConSwapFly(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetType(pSelf->m_Type == TYPE_SWAP ? TYPE_OFF : TYPE_SWAP);
++}
++
++void CAutoFly::ConHangFly(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetType(pSelf->m_Type == TYPE_HANG ? TYPE_OFF : TYPE_HANG);
++}
++
++bool CAutoFly::OnInput(const IInput::CEvent &Event)
++{
++	static const int s_aKeys[4] = {KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN};
++	for(int i = 0; i < 4; i++)
++	{
++		if(Event.m_Key != s_aKeys[i])
++			continue;
++		if(Event.m_Flags & IInput::FLAG_RELEASE)
++			m_aArrow[i] = false;
++		else if((Event.m_Flags & IInput::FLAG_PRESS) && (m_Type == TYPE_SWAP || m_Type == TYPE_HANG))
++		{
++			m_aArrow[i] = true;
++			return true;
++		}
++	}
++	return false;
++}
++
++void CAutoFly::OnRelease()
++{
++	for(bool &Arrow : m_aArrow)
++		Arrow = false;
++}
++
++
++void CAutoFly::ConStyle(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)((void **)pUserData)[0];
++	const int Type = (int)(intptr_t)((void **)pUserData)[1];
++	pSelf->SetType(pSelf->m_Type == Type ? TYPE_OFF : Type);
++}
++
++// kinta flies just under the roof if there is one
++vec2 CAutoFly::FlyTarget() const
++{
++	vec2 Target = m_CamPos;
++	if(m_Type == TYPE_KINTA)
++	{
++		const vec2 From = m_Model.Pos(0);
++		vec2 Hit, BeforeHit;
++		const vec2 Probe(Target.x, From.y);
++		if(Collision()->IntersectLine(Probe, Probe - vec2(0, 224.0f), &Hit, &BeforeHit))
++			Target.y = Hit.y + 80.0f;
++	}
++	return Target;
++}
++
++void CAutoFly::TripleHook()
++{
++	const int Low = m_Model.Pos(0).y > m_Model.Pos(1).y ? 0 : 1;
++	const vec2 From = m_Model.Pos(Low);
++	const int MainId = GameClient()->m_Snap.m_LocalClientId;
++	const int DummyId = GameClient()->m_aLocalIds[!g_Config.m_ClDummy];
++	float Best = 340.0f;
++	vec2 Aim(0, 0);
++	for(int Id = 0; Id < MAX_CLIENTS; Id++)
++	{
++		if(Id == MainId || Id == DummyId || !GameClient()->m_Snap.m_aCharacters[Id].m_Active || !GameClient()->m_Teams.SameTeam(Id, MainId))
++			continue;
++		const vec2 Pos = GameClient()->m_aClients[Id].m_Predicted.m_Pos;
++		if(Pos.y > From.y && distance(From, Pos) < Best)
++		{
++			Best = distance(From, Pos);
++			Aim = Pos - From;
++		}
++	}
++	// a player hook breaks after 1.25 s, so let go a bit earlier and grab again
++	if(Best < 340.0f && !m_aCmd[Low].m_Hammer && ++m_ThirdTicks % 55 < 48)
++	{
++		m_aCmd[Low].m_Hook = true;
++		m_aAim[Low] = Aim;
++	}
++}
++
++// returns false when there is no ceiling to hang from
++bool CAutoFly::HangOnCeiling()
++{
++	const CCharacterCore &Core = GameClient()->m_PredictedChar;
++	vec2 Hit, BeforeHit;
++	if(Collision()->IntersectLine(vec2(Core.m_Pos.x, m_Anchor.y), vec2(Core.m_Pos.x, m_Anchor.y - 320.0f), &Hit, &BeforeHit) != TILE_SOLID ||
++		m_Anchor.y - Hit.y < 70.0f || distance(Core.m_Pos, m_Anchor) > 260.0f)
++		return false;
++	// ticks the hook needs to reach the roof
++	const float Delay = std::ceil(std::max(0.0f, Core.m_Pos.y - Hit.y - 42.0f) / 80.0f);
++	const bool Want = Core.m_Pos.y + Core.m_Vel.y * (Delay + 2.0f) > m_Anchor.y;
++	const bool Far = Core.m_Pos.y > m_Anchor.y + 24.0f && Core.m_Vel.y > -5.0f;
++	bool Hook;
++	if(Core.m_HookState == HOOK_GRABBED)
++		Hook = Far;
++	else if(m_HangPressed)
++		Hook = Core.m_HookState == HOOK_FLYING;
++	else
++		Hook = (Want || Far) && Core.m_HookState == HOOK_IDLE;
++	m_HangPressed = Hook;
++
++	const float ErrorX = m_Anchor.x - Core.m_Pos.x - Core.m_Vel.x * 10.0f;
++	m_aCmd[0] = autofly::SCmd();
++	m_aCmd[0].m_Direction = ErrorX > 12.0f ? 1 : (ErrorX < -12.0f ? -1 : 0);
++	m_aCmd[0].m_Hook = Hook;
++	m_aCmd[0].m_Jump = Core.m_Pos.y > m_Anchor.y + 64.0f && Core.m_Vel.y > 4.0f;
++	m_aAim[0] = vec2(0, -100);
++	return true;
++}
++
++void CAutoFly::ConAutoAled(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetAutoAled(!pSelf->m_AutoAled);
++}
++
++void CAutoFly::SetAutoAled(bool On)
++{
++	if(On && !Allowed())
++	{
++		GameClient()->Echo("AutoAled: only on a local or LAN server");
++		return;
++	}
++	m_AutoAled = On;
++	m_aAledSwing[0] = m_aAledSwing[1] = false;
++	m_AledDanger = false;
++	GameClient()->Echo(On ? "AutoAled: удар в нужный тик включён" : "AutoAled: выключен");
++}
++
++// The player flies by hand. A swing is made only if, with the current inputs, it
++// leaves the partner unfrozen half a second later.
++void CAutoFly::PlanAled(const int *pUserMain)
++{
++	m_aAledSwing[0] = m_aAledSwing[1] = false;
++	m_AledDanger = false;
++	const int MainId = GameClient()->m_Snap.m_LocalClientId;
++	const int DummyId = GameClient()->m_aLocalIds[!g_Config.m_ClDummy];
++	if(!m_AutoAled || m_Type != TYPE_OFF || !Allowed() || !Client()->DummyConnected() || MainId < 0 || DummyId < 0 ||
++		MainId == DummyId || !GameClient()->m_Snap.m_pLocalCharacter || !GameClient()->m_Snap.m_aCharacters[DummyId].m_Active)
++		return;
++	CCharacter *apChar[2] = {GameClient()->m_PredictedWorld.GetCharacterById(MainId), GameClient()->m_PredictedWorld.GetCharacterById(DummyId)};
++	if(!apChar[0] || !apChar[1])
++		return;
++	const CCharacterCore &Main = GameClient()->m_PredictedChar;
++	const CCharacterCore &Dummy = GameClient()->m_aClients[DummyId].m_Predicted;
++	if(distance(Main.m_Pos, Dummy.m_Pos) > 200.0f)
++		return;
++	m_Model.Init(Collision(), &GameClient()->m_Teams, Main, MainId, &Dummy, DummyId);
++	for(int i = 0; i < 2; i++)
++	{
++		m_Model.m_aFrozen[i] = apChar[i]->m_FreezeTime > 0;
++		m_Model.m_aReload[i] = std::max(0, apChar[i]->ReloadTimer());
++	}
++
++	// what the player holds right now
++	const CNetObj_PlayerInput aUser[2] = {*(const CNetObj_PlayerInput *)pUserMain, GameClient()->m_DummyInput};
++	autofly::SCmd aHeld[2];
++	for(int i = 0; i < 2; i++)
++	{
++		aHeld[i].m_Direction = aUser[i].m_Direction;
++		aHeld[i].m_Jump = aUser[i].m_Jump != 0;
++		aHeld[i].m_Hook = aUser[i].m_Hook != 0;
++		aHeld[i].m_AimMode = autofly::AIM_PARTNER;
++	}
++
++	// is anybody frozen now or within the next few ticks?
++	CModel Wait = m_Model;
++	bool aDanger[2] = {Wait.Frozen(0), Wait.Frozen(1)};
++	for(int t = 0; t < 8; t++)
++	{
++		Wait.Step(aHeld);
++		for(int i = 0; i < 2; i++)
++			aDanger[i] = aDanger[i] || Wait.Frozen(i);
++	}
++	m_AledDanger = aDanger[0] || aDanger[1];
++
++	for(int Hitter = 0; Hitter < 2 && m_AledDanger; Hitter++)
++	{
++		const int Partner = Hitter ^ 1;
++		if(!aDanger[Partner] || !m_Model.CanHammer(Hitter) || (Hitter == 0 && (aUser[0].m_Fire & 1)))
++			continue;
++		CModel Hit = m_Model;
++		autofly::SCmd aCmd[2] = {aHeld[0], aHeld[1]};
++		aCmd[Hitter].m_Hammer = true;
++		Hit.Step(aCmd);
++		aCmd[Hitter].m_Hammer = false;
++		for(int t = 0; t < 25; t++)
++			Hit.Step(aCmd);
++		if(!Hit.Frozen(Partner) && !Hit.Fatal(Partner))
++		{
++			m_aAledSwing[Hitter] = true;
++			m_AledAim = m_Model.Pos(Partner) - m_Model.Pos(Hitter);
++			if((int)m_AledAim.x == 0 && (int)m_AledAim.y == 0)
++				m_AledAim = vec2(0, -100);
++			break;
++		}
++	}
++}
++
++void CAutoFly::ConPseudo(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetPseudo(!pSelf->m_Pseudo);
++}
++
++void CAutoFly::SetPseudo(bool On)
++{
++	if(On && !Allowed())
++	{
++		GameClient()->Echo("PseudoHelper: only on a local or LAN server");
++		return;
++	}
++	m_Pseudo = On;
++	m_PseudoNext = 0;
++	GameClient()->Echo(On ? "PseudoHelper: держите свой бинд псевды, дамми не промажет" : "PseudoHelper: выключен");
++}
++
++void CAutoFly::StopThink()
++{
++	if(m_Job.valid())
++		m_Job.get();
++	m_JobTick = -1;
++	m_CrossUntil = 0;
++}
++
++// is there freeze on the straight way? Freeze beside the way (a corridor) doesn't count.
++static bool FreezeOnWay(const CAutoFly::CModel &Model, vec2 From, vec2 To)
++{
++	vec2 Way = To - From;
++	if(length(Way) < 40.0f)
++		return false;
++	if(length(Way) > 224.0f)
++		Way = normalize(Way) * 224.0f;
++	const float Steps = length(Way) / 12.0f;
++	for(float k = 0; k <= Steps; k++)
++		if(Model.Freezing(From + Way * (k / Steps)))
++			return true;
++	return false;
++}
++
++// a corridor: freeze on two opposite sides of a tee. Freeze on one side only is no reason to crawl.
++static bool InFreezeCorridor(const CAutoFly::CModel &Model)
++{
++	auto Near = [&](int i, vec2 Dir) {
++		for(float d = 24.0f; d <= 120.0f; d += 24.0f)
++			if(Model.Freezing(Model.Pos(i) + Dir * d))
++				return true;
++		return false;
++	};
++	for(int i = 0; i < Model.NumTees(); i++)
++		if((Near(i, vec2(0, -1)) && Near(i, vec2(0, 1))) || (Near(i, vec2(-1, 0)) && Near(i, vec2(1, 0))))
++			return true;
++	return false;
++}
++
++// runs on the worker thread: only this function touches the searchers while a job is alive
++CAutoFly::SResult CAutoFly::Think(const CModel &Start, const STask &Task, int Tick, int BudgetMs)
++{
++	using CTrickT = autofly::CTrick<CModel>;
++	SResult Result;
++	const int64_t Begin = time_get();
++	const int64_t End = Begin + time_freq() * BudgetMs / 1000;
++	const bool Pair = Start.NumTees() > 1;
++	const vec2 Center = Pair ? (Start.Pos(0) + Start.Pos(1)) * 0.5f : Start.Pos(0);
++
++	auto Safe = [&](vec2 Target) {
++		autofly::STuning Tune;
++		Tune.m_Samples = Task.m_Samples;
++		Tune.m_Deadzone = Task.m_Deadzone;
++		Tune.m_Stagger = Task.m_Stagger;
++		Tune.m_OutOfTime = [End]() { return time_get() > End; };
++		m_Planner.Update(Start, Target, Tune, Result.m_aCmd);
++		Result.m_Direct = false;
++	};
++
++	const bool Frozen = Start.Frozen(0) || (Pair && Start.Frozen(1));
++	if(Pair && (Frozen || FreezeOnWay(Start, Center, Task.m_Target)))
++		m_CrossUntil = Tick + 20;
++	if(Pair && Tick < m_CrossUntil)
++	{
++		// pull straight for the target: aiming only a little ahead made the aled slow
++		vec2 Way = Task.m_Target - Center;
++		if(length(Way) > 260.0f)
++			Way = normalize(Way) * 260.0f;
++		m_Glide = Center + Way;
++		// keep a part of the budget for the fallback
++		const int64_t CrossEnd = Begin + (End - Begin) * 3 / 4;
++		m_Trick.Update(Start, m_Glide, CTrickT::CROSS, 600, [CrossEnd]() { return time_get() > CrossEnd; }, Result.m_aCmd);
++		// never go in when both would stay frozen
++		if(Frozen || m_Trick.Safe())
++			return Result;
++		Safe(Task.m_Target);
++		return Result;
++	}
++	m_Glide = Center;
++
++	if(Task.m_Kind == TYPE_HAMMER)
++	{
++		if(!InFreezeCorridor(Start))
++		{
++			// the set point glides, never far from the pair, so it cannot run away
++			const float Glide = autofly::Mode(Task.m_Style).m_Glide;
++			if(distance(m_Tunnel, Center) > 250.0f)
++				m_Tunnel = Center;
++			vec2 Step = Task.m_Target - m_Tunnel;
++			if(length(Step) > Glide)
++				Step = normalize(Step) * Glide;
++			if(distance(m_Tunnel + Step, Center) < (Glide > 20.0f ? 230.0f : 130.0f))
++				m_Tunnel += Step;
++			m_Trick.Update(Start, m_Tunnel, CTrickT::FLY, 600, [End]() { return time_get() > End; }, Result.m_aCmd);
++			Result.m_Direct = false;
++			return Result;
++		}
++		if(distance(m_Tunnel, Center) > 200.0f)
++			m_Tunnel = Center;
++		vec2 Step = Task.m_Target - m_Tunnel;
++		if(length(Step) > 3.5f)
++			Step = normalize(Step) * 3.5f;
++		if(distance(m_Tunnel + Step, Center) < 96.0f)
++			m_Tunnel += Step;
++		m_Trick.Update(Start, m_Tunnel, CTrickT::TUNNEL, 600, [End]() { return time_get() > End; }, Result.m_aCmd);
++		Result.m_Direct = false;
++	}
++	else if(Task.m_Kind == TYPE_SHOW)
++		Safe(Task.m_Target);
++	else
++		m_Trick.Update(Start, Task.m_Target, Task.m_Kind == TYPE_SWAP ? CTrickT::SWAP : CTrickT::HANG_PAIR, 100, [End]() { return time_get() > End; }, Result.m_aCmd);
++	return Result;
++}
++
++bool CAutoFly::RunPlan(const STask &Task, const CCharacterCore &Main)
++{
++	const int Now = Client()->PredGameTick(g_Config.m_ClDummy);
++	const bool Pair = m_Model.NumTees() > 1;
++	for(int k = 0; k < 2; k++)
++	{
++		m_Model.m_aReload[k] = std::clamp(m_aNextSwing[k] - Now, 0, 50);
++		m_Model.m_aPending[k] = m_aSwingTick[k] == Now - 1;
++	}
++
++	SResult Result;
++	bool Ready = false;
++	if(m_Job.valid())
++	{
++		const SResult Job = m_Job.get();
++		if(m_JobTick == Now)
++		{
++			Result = Job;
++			Ready = true;
++		}
++	}
++	if(!Ready) // first tick or a skipped one: a short search right here
++		Result = Think(m_Model, Task, Now, 3);
++
++	m_aCmd[0] = Result.m_aCmd[0];
++	m_aCmd[1] = Result.m_aCmd[1];
++	m_Direct = Result.m_Direct;
++	m_UseHammer = Pair;
++	FinishPlan(Now, Main);
++	m_DummyPlanned = Pair;
++
++	// plan the next tick in the background, from where these commands lead
++	if(!m_pJobModel)
++		m_pJobModel = std::make_unique<CModel>();
++	*m_pJobModel = m_Model;
++	m_pJobModel->Step(m_aCmd);
++	m_JobTick = Now + 1;
++	m_Job = std::async(std::launch::async, [this, Task, Now]() { return Think(*m_pJobModel, Task, Now + 1, 12); });
++	return true;
++}
++
++void CAutoFly::ConAutoFly(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	const bool On = pResult->NumArguments() ? pResult->GetInteger(0) != 0 : pSelf->m_Type != TYPE_HAMMER;
++	pSelf->SetType(On ? TYPE_HAMMER : TYPE_OFF);
++}
++
++void CAutoFly::ConToggle(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetType(pSelf->m_Type == TYPE_HAMMER ? TYPE_OFF : TYPE_HAMMER);
++}
++
++void CAutoFly::ConShowFly(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	const bool On = pResult->NumArguments() ? pResult->GetInteger(0) != 0 : pSelf->m_Type != TYPE_SHOW;
++	pSelf->SetType(On ? TYPE_SHOW : TYPE_OFF);
++}
++
++void CAutoFly::ConShowToggle(IConsole::IResult *pResult, void *pUserData)
++{
++	CAutoFly *pSelf = (CAutoFly *)pUserData;
++	pSelf->SetType(pSelf->m_Type == TYPE_SHOW ? TYPE_OFF : TYPE_SHOW);
++}
++
++bool CAutoFly::OnCursorMove(float x, float y, IInput::ECursorType CursorType)
++{
++	if(!FreeCam() || GameClient()->m_Snap.m_SpecInfo.m_Active)
++		return false;
++	const float Sens = CursorType == IInput::CURSOR_JOYSTICK ? g_Config.m_InpControllerSens : g_Config.m_InpMousesens;
++	m_CamPos += vec2(x, y) * (Sens / 100.0f) * GameClient()->m_Camera.m_Zoom;
++	m_CamPos.x = std::clamp(m_CamPos.x, 0.0f, Collision()->GetWidth() * 32.0f);
++	m_CamPos.y = std::clamp(m_CamPos.y, 0.0f, Collision()->GetHeight() * 32.0f);
++	return true;
++}
++
++bool CAutoFly::Allowed() const
++{
++	return Client()->State() == IClient::STATE_ONLINE && net_addr_is_local(&Client()->ServerAddress());
++}
++
++void CAutoFly::SetType(int Type)
++{
++	if(Type != TYPE_OFF && !Allowed())
++	{
++		GameClient()->Echo("AutoFly: only on a local or LAN server");
++		return;
++	}
++	if(Type == m_Type)
++		return;
++	StopThink();
++	m_Planner.Reset();
++	m_Hammer.Reset();
++	m_Trick.Reset();
++	OnRelease();
++	m_ManualUntil = 0;
++	m_Status = -1;
++	m_HangPressed = false;
++	m_ThirdTicks = 0;
++	if(IsCamType(Type))
++	{
++		m_CamPos = GameClient()->m_LocalCharacterPos; // the camera starts on the tee
++		GameClient()->Echo("AutoFly: двигайте мышью камеру, пара летит за крестиком");
++	}
++	else if(Type == TYPE_SWAP || Type == TYPE_HANG)
++	{
++		m_Anchor = GameClient()->m_PredictedChar.m_Pos;
++		const int DummyId = GameClient()->m_aLocalIds[!g_Config.m_ClDummy];
++		if(Type == TYPE_SWAP && Client()->DummyConnected() && DummyId >= 0 && distance(m_Anchor, GameClient()->m_aClients[DummyId].m_Predicted.m_Pos) < 200.0f)
++			m_Anchor = (m_Anchor + GameClient()->m_aClients[DummyId].m_Predicted.m_Pos) * 0.5f;
++		GameClient()->Echo(Type == TYPE_SWAP ? "SwapFly: включён, стрелки двигают центр" : "HangFly: включён, стрелки двигают точку");
++	}
++	else
++		GameClient()->Echo(Type == TYPE_SHOW ? "ShowFly: включён" : "Полёт выключен");
++	m_Type = Type;
++}
++
++void CAutoFly::OnReset()
++{
++	// disabled again after every (re)connect
++	m_Type = TYPE_OFF;
++	m_Pseudo = false;
++	m_PseudoNext = 0;
++	m_AutoAled = m_AledDanger = false;
++	m_aAledSwing[0] = m_aAledSwing[1] = false;
++	StopThink();
++	m_Hammer.Reset();
++	m_Trick.Reset();
++	OnRelease();
++	m_aNextSwing[0] = m_aNextSwing[1] = 0;
++	m_aFiring[0] = m_aFiring[1] = false;
++	m_MainControlled = m_DummyControlled = m_DummyPlanned = false;
++	m_Planner.Reset();
++}
++
++void CAutoFly::OnDummySwap()
++{
++	StopThink();
++	m_Planner.Reset();
++	m_Hammer.Reset();
++	m_DummyPlanned = false;
++	std::swap(m_aNextSwing[0], m_aNextSwing[1]);
++}
++
++vec2 CAutoFly::CursorTarget() const
++{
++	const vec2 Center = GameClient()->m_Camera.m_Center;
++	return Center + (GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy] - Center) * GameClient()->m_Camera.m_Zoom;
++}
++
++bool CAutoFly::ManualInput() const
++{
++	const CControls &Controls = GameClient()->m_Controls;
++	const int d = g_Config.m_ClDummy;
++	const CNetObj_PlayerInput &Input = Controls.m_aInputData[d];
++	return Controls.m_aInputDirectionLeft[d] || Controls.m_aInputDirectionRight[d] ||
++	       Input.m_Jump || Input.m_Hook || (Input.m_Fire & 1) ||
++	       g_Config.m_ClDummyHook || g_Config.m_ClDummyJump || g_Config.m_ClDummyFire;
++}
++
++bool CAutoFly::Plan()
++{
++	m_DummyPlanned = false;
++	if(m_Type == TYPE_OFF || !Allowed() || GameClient()->m_Chat.IsActive() || GameClient()->m_Menus.IsActive() ||
++		GameClient()->m_Snap.m_SpecInfo.m_Active || !GameClient()->m_Snap.m_pLocalCharacter)
++		return false;
++
++	// manual input has priority
++	if(ManualInput())
++		m_ManualUntil = time_get() + time_freq() * g_Config.m_ClAutoflyManualMs / 1000;
++	if(time_get() < m_ManualUntil)
++	{
++		StopThink();
++		m_Planner.Reset();
++		m_Hammer.Reset();
++		m_Trick.Reset();
++		return false;
++	}
++
++	const int MainId = GameClient()->m_Snap.m_LocalClientId;
++	const CCharacterCore &Main = GameClient()->m_PredictedChar;
++
++	// fall back to a single tee if there is no usable dummy
++	const CCharacterCore *pDummy = nullptr;
++	const int DummyId = GameClient()->m_aLocalIds[!g_Config.m_ClDummy];
++	if(Client()->DummyConnected() && !g_Config.m_ClDummyHammer && DummyId >= 0 && DummyId != MainId &&
++		GameClient()->m_Snap.m_aCharacters[DummyId].m_Active &&
++		distance(Main.m_Pos, GameClient()->m_aClients[DummyId].m_Predicted.m_Pos) < 500.0f)
++		pDummy = &GameClient()->m_aClients[DummyId].m_Predicted;
++
++	const int Status = pDummy ? 1 : 0;
++	if(Status != m_Status)
++	{
++		m_Status = Status;
++		GameClient()->Echo(pDummy ? "AutoFly: летим вдвоём с дамми" : "AutoFly: дамми не найден (подключите его, выключите dummy hammer, держите рядом)");
++	}
++
++	m_Model.Init(Collision(), &GameClient()->m_Teams, Main, MainId, pDummy, DummyId);
++
++	// freeze state of the predicted tick: the snapshot lags a few ticks behind
++	CCharacter *apPredicted[2] = {GameClient()->m_PredictedWorld.GetCharacterById(MainId), pDummy ? GameClient()->m_PredictedWorld.GetCharacterById(DummyId) : nullptr};
++	const int Ids[2] = {MainId, DummyId};
++	for(int k = 0; k < 2; k++)
++		m_Model.m_aFrozen[k] = apPredicted[k] ? apPredicted[k]->m_FreezeTime > 0 : (k == 0 || pDummy) && GameClient()->m_aClients[Ids[k]].m_FreezeEnd != 0;
++
++	m_UseHammer = false;
++	if(m_Type == TYPE_SWAP || m_Type == TYPE_HANG)
++		return PlanTrick(pDummy);
++
++	STask Task;
++	Task.m_Samples = g_Config.m_ClAutoflySamples;
++	Task.m_Deadzone = g_Config.m_ClAutoflyDeadzone;
++	Task.m_Stagger = g_Config.m_ClAutoflyStagger;
++	Task.m_Style = m_Type == TYPE_SPEED ? 3 : (m_Type == TYPE_PSEUDOFLY ? 4 : g_Config.m_ClAutoflyMode);
++	if(IsCamType(m_Type))
++	{
++		if(!pDummy)
++			return false;
++		Task.m_Kind = m_Type == TYPE_HOOK ? TYPE_SHOW : TYPE_HAMMER;
++		Task.m_Target = FlyTarget();
++		RunPlan(Task, Main);
++		if(m_Type == TYPE_TRIPLE)
++			TripleHook();
++		return true;
++	}
++	Task.m_Kind = TYPE_SHOW;
++	Task.m_Target = CursorTarget();
++	return RunPlan(Task, Main);
++}
++
++// decide which swings really happen and where each tee aims
++void CAutoFly::FinishPlan(int Now, const CCharacterCore &Main)
++{
++	for(int i = 0; i < m_Model.NumTees(); i++)
++	{
++		const int Partner = m_Model.NumTees() > 1 ? i ^ 1 : i;
++		m_aCmd[i].m_Hammer = m_aCmd[i].m_Hammer && m_Model.CanHammer(i) && (!m_aCmd[i].m_Save || m_Model.Frozen(Partner));
++		if(m_aCmd[i].m_Hammer)
++			m_aSwingTick[i] = Now;
++		if(m_aCmd[i].m_Hammer)
++			// one spare tick: a press during the reload is lost, which looks like a miss
++			m_aNextSwing[i] = Now + (int)(Main.m_Tuning.m_HammerHitFireDelay * SERVER_TICK_SPEED / 1000) + 2;
++		if(m_aCmd[i].m_Hammer || m_Direct)
++			m_aAim[i] = m_Model.Pos(Partner) - m_Model.Pos(i);
++		else
++			m_aAim[i] = autofly::AimVector(m_aCmd[i].m_AimMode, m_Model.Pos(i), m_Model.Pos(Partner), m_Model.Vel(Partner));
++		if((int)m_aAim[i].x == 0 && (int)m_aAim[i].y == 0)
++			m_aAim[i] = vec2(0, -100);
++	}
++}
++
++bool CAutoFly::PlanTrick(const CCharacterCore *pDummy)
++{
++	// arrows move the spot, but not into a solid tile
++	const vec2 Move((int)m_aArrow[1] - (int)m_aArrow[0], (int)m_aArrow[3] - (int)m_aArrow[2]);
++	if(!Collision()->CheckPoint(m_Anchor + Move * 24.0f))
++		m_Anchor += Move * (float)g_Config.m_ClAutoflyArrowSpeed;
++
++	// HangFly prefers hooking a wall or ceiling above; in open air it needs the dummy
++	bool Wall = false;
++	for(const vec2 Ray : {vec2(0, -1), vec2(-0.7f, -0.7f), vec2(0.7f, -0.7f)})
++	{
++		vec2 Hit, BeforeHit;
++		if(Collision()->IntersectLine(m_Anchor, m_Anchor + Ray * 340.0f, &Hit, &BeforeHit) == TILE_SOLID)
++			Wall = true;
++	}
++
++	if(m_Type == TYPE_HANG && HangOnCeiling())
++	{
++		StopThink();
++		m_DummyPlanned = false;
++		m_UseHammer = false;
++		return true;
++	}
++
++	const CCharacterCore &Main = GameClient()->m_PredictedChar;
++	STask Task;
++	Task.m_Samples = g_Config.m_ClAutoflySamples;
++	Task.m_Deadzone = g_Config.m_ClAutoflyDeadzone;
++	Task.m_Stagger = g_Config.m_ClAutoflyStagger;
++	Task.m_Style = 0;
++	Task.m_Target = m_Anchor;
++
++	// open air, or freeze between the pair and the spot: both tees work
++	if(pDummy)
++	{
++		Task.m_Kind = m_Type == TYPE_SWAP ? TYPE_SWAP : TYPE_HANG;
++		return RunPlan(Task, Main);
++	}
++	if(m_Type != TYPE_HANG || !Wall)
++		return false;
++	// a single tee hanging on a wall
++	StopThink();
++	m_Model.Init(Collision(), &GameClient()->m_Teams, Main, GameClient()->m_Snap.m_LocalClientId, nullptr, -1);
++	m_Trick.Update(m_Model, m_Anchor, autofly::CTrick<CModel>::HANG_WALL, 100, nullptr, m_aCmd);
++	m_Direct = false;
++	m_UseHammer = false;
++	FinishPlan(Client()->PredGameTick(g_Config.m_ClDummy), Main);
++	m_DummyPlanned = false;
++	return true;
++}
++
++static void ApplyCommand(CNetObj_PlayerInput &Input, const autofly::SCmd &Cmd, vec2 Aim)
++{
++	Input.m_Direction = Cmd.m_Direction;
++	Input.m_Jump = Cmd.m_Jump;
++	Input.m_Hook = Cmd.m_Hook;
++	Input.m_TargetX = (int)Aim.x;
++	Input.m_TargetY = (int)Aim.y;
++	Input.m_PlayerFlags |= PLAYERFLAG_PLAYING;
++}
++
++// every odd value of m_Fire is one press of the trigger
++static void ApplyHammer(CNetObj_PlayerInput &Input, const autofly::SCmd &Cmd, int &Fire, bool &Firing)
++{
++	if(!Firing)
++		Fire = Input.m_Fire & ~1;
++	Firing = true;
++	if(Cmd.m_Hammer)
++		Fire = (Fire + 1) | 1;
++	else if(Fire & 1)
++		Fire++;
++	Input.m_Fire = Fire;
++	Input.m_WantedWeapon = WEAPON_HAMMER + 1;
++}
++
++// hand the trigger back without a phantom shot
++void CAutoFly::ReleaseFire(CNetObj_PlayerInput &User, int Slot)
++{
++	if(!m_aFiring[Slot])
++		return;
++	m_aFiring[Slot] = false;
++	User.m_Fire = (m_aFire[Slot] + (m_aFire[Slot] & 1)) & INPUT_STATE_MASK;
++}
++
++int CAutoFly::OverrideMain(int *pData, int Size)
++{
++	CNetObj_PlayerInput &User = GameClient()->m_Controls.m_aInputData[g_Config.m_ClDummy];
++	if(Plan())
++	{
++		CNetObj_PlayerInput Input = User;
++		ApplyCommand(Input, m_aCmd[0], m_aAim[0]);
++		if(m_UseHammer)
++			ApplyHammer(Input, m_aCmd[0], m_aFire[0], m_aFiring[0]);
++		else
++			ReleaseFire(User, 0);
++		mem_copy(pData, &Input, sizeof(Input));
++		m_MainControlled = true;
++		return sizeof(Input);
++	}
++	if(m_MainControlled)
++	{
++		// hand the control back right away
++		m_MainControlled = false;
++		ReleaseFire(User, 0);
++		mem_copy(pData, &User, sizeof(User));
++		return sizeof(User);
++	}
++	PlanAled((const int *)&User);
++	if(m_aAledSwing[0] || (m_aFiring[0] && (m_aFire[0] & 1)))
++	{
++		CNetObj_PlayerInput Input = User;
++		autofly::SCmd Cmd;
++		Cmd.m_Hammer = m_aAledSwing[0];
++		if(Cmd.m_Hammer)
++		{
++			Input.m_TargetX = (int)m_AledAim.x;
++			Input.m_TargetY = (int)m_AledAim.y;
++		}
++		Input.m_PlayerFlags |= PLAYERFLAG_PLAYING;
++		ApplyHammer(Input, Cmd, m_aFire[0], m_aFiring[0]);
++		mem_copy(pData, &Input, sizeof(Input));
++		return sizeof(Input);
++	}
++	if(m_aFiring[0])
++	{
++		ReleaseFire(User, 0);
++		mem_copy(pData, &User, sizeof(User));
++		return sizeof(User);
++	}
++	return Size;
++}
++
++bool CAutoFly::OverrideDummy(int *pData, int *pSize)
++{
++	if(m_DummyPlanned)
++	{
++		CNetObj_PlayerInput Input = GameClient()->m_DummyInput;
++		ApplyCommand(Input, m_aCmd[1], m_aAim[1]);
++		if(m_UseHammer)
++			ApplyHammer(Input, m_aCmd[1], m_aFire[1], m_aFiring[1]);
++		else
++			ReleaseFire(GameClient()->m_DummyInput, 1);
++		m_DummyControlled = true;
++		mem_copy(pData, &Input, sizeof(Input));
++	}
++	else if(m_aAledSwing[1])
++	{
++		CNetObj_PlayerInput Input = GameClient()->m_DummyInput;
++		Input.m_TargetX = (int)m_AledAim.x;
++		Input.m_TargetY = (int)m_AledAim.y;
++		Input.m_PlayerFlags |= PLAYERFLAG_PLAYING;
++		autofly::SCmd Cmd;
++		Cmd.m_Hammer = true;
++		ApplyHammer(Input, Cmd, m_aFire[1], m_aFiring[1]);
++		m_DummyControlled = true;
++		mem_copy(pData, &Input, sizeof(Input));
++	}
++	else if(m_Pseudo && m_Type == TYPE_OFF && g_Config.m_ClDummyHammer && Allowed())
++	{
++		const int MainId = GameClient()->m_Snap.m_LocalClientId;
++		const int DummyId = GameClient()->m_aLocalIds[!g_Config.m_ClDummy];
++		if(MainId < 0 || DummyId < 0 || !GameClient()->m_Snap.m_aCharacters[DummyId].m_Active)
++			return false;
++		const vec2 Main = GameClient()->m_PredictedChar.m_Pos;
++		const vec2 Dummy = GameClient()->m_aClients[DummyId].m_Predicted.m_Pos;
++		const vec2 Aim = Main - Dummy;
++		const int Now = Client()->PredGameTick(g_Config.m_ClDummy);
++		// the player decides when (dummy hammer bind), the helper only aims and times the swing
++		autofly::SCmd Cmd;
++		// near freeze the swing is kept for the aled hit
++		Cmd.m_Hammer = !m_AledDanger && Now >= m_PseudoNext && length(Aim) < 55.0f;
++		if(Cmd.m_Hammer)
++			m_PseudoNext = Now + (int)(GameClient()->m_PredictedChar.m_Tuning.m_HammerHitFireDelay * SERVER_TICK_SPEED / 1000) + 2;
++		CNetObj_PlayerInput Input = GameClient()->m_DummyInput;
++		Input.m_TargetX = (int)Aim.x;
++		Input.m_TargetY = (int)Aim.y;
++		if(Input.m_TargetX == 0 && Input.m_TargetY == 0)
++			Input.m_TargetY = -1;
++		Input.m_PlayerFlags |= PLAYERFLAG_PLAYING;
++		ApplyHammer(Input, Cmd, m_aFire[1], m_aFiring[1]);
++		m_DummyControlled = true;
++		mem_copy(pData, &Input, sizeof(Input));
++	}
++	else if(m_DummyControlled)
++	{
++		m_DummyControlled = false; // send the untouched input once to release
++		ReleaseFire(GameClient()->m_DummyInput, 1);
++		mem_copy(pData, &GameClient()->m_DummyInput, sizeof(CNetObj_PlayerInput));
++	}
++	else
++		return false;
++	*pSize = sizeof(CNetObj_PlayerInput);
++	return true;
++}
++
++vec2 CAutoFly::Target() const
++{
++	if(m_Type == TYPE_SWAP || m_Type == TYPE_HANG)
++		return m_Anchor;
++	return IsCamType(m_Type) ? m_CamPos : CursorTarget();
++}
++
++void CAutoFly::OnRender()
++{
++	if(m_Type != TYPE_OFF && !Allowed())
++		m_Type = TYPE_OFF;
++}
+diff --git a/src/game/client/components/autofly.h b/src/game/client/components/autofly.h
+new file mode 100644
+index 0000000..b88ccd4
+--- /dev/null
++++ b/src/game/client/components/autofly.h
+@@ -0,0 +1,188 @@
++#ifndef GAME_CLIENT_COMPONENTS_AUTOFLY_H
++#define GAME_CLIENT_COMPONENTS_AUTOFLY_H
++
++#include "autofly_hammer.h"
++#include "autofly_logic.h"
++#include "autofly_tricks.h"
++
++#include <engine/console.h>
++
++#include <generated/protocol.h>
++
++#include <game/client/component.h>
++#include <game/gamecore.h>
++
++#include <future>
++#include <memory>
++
++
++// Flight for the player + dummy pair, two modes:
++//   autofly - hammerfly that follows a free camera point
++//   showfly - hook show that follows the cursor
++// Works only on a local / LAN server: bots are not allowed on public DDNet servers.
++class CAutoFly : public CComponent
++{
++public:
++	// physics model for the planner, built on the real DDNet character core
++	class CModel
++	{
++	public:
++		CModel() = default;
++		CModel(const CModel &Other) { *this = Other; }
++		CModel &operator=(const CModel &Other);
++		void Init(CCollision *pCollision, CTeamsCore *pTeams, const CCharacterCore &Main, int MainId, const CCharacterCore *pDummy, int DummyId);
++
++		int NumTees() const { return m_NumTees; }
++		vec2 Pos(int i) const { return m_aCore[i].m_Pos; }
++		vec2 Vel(int i) const { return m_aCore[i].m_Vel; }
++		bool Danger(int i) const;
++		bool NearDanger(int i) const
++		{
++			const vec2 Pos = m_aCore[i].m_Pos;
++			return Freezing(Pos + vec2(0, 14)) || Freezing(Pos - vec2(0, 14)) || Freezing(Pos + vec2(14, 0)) || Freezing(Pos - vec2(14, 0));
++		}
++		bool Grounded(int i) const;
++		vec2 LiftTarget(vec2 Target) const;
++		bool CanHammer(int i) const;
++		bool HookGrabbed(int i) const { return m_aCore[i].HookedPlayer() >= 0; }
++		int m_aReload[2] = {0, 0};
++		bool m_aPending[2] = {false, false}; // a swing that lands on the next tick
++		bool m_aFrozen[2] = {false, false};
++		vec2 m_aPrevPos[2];
++		bool Frozen(int i) const { return m_aFrozen[i]; }
++		bool Freezing(vec2 Pos) const; // freeze tile
++		bool Fatal(int i) const; // death or deep freeze: no hammer can help
++		void Step(const autofly::SCmd (&aCmd)[2]);
++
++	private:
++		void Link();
++
++		CWorldCore m_World;
++		CCharacterCore m_aCore[2];
++		int m_aId[2] = {0, 1};
++		int m_NumTees = 1;
++		CCollision *m_pCollision = nullptr;
++		CTeamsCore *m_pTeams = nullptr;
++	};
++
++	int Sizeof() const override { return sizeof(*this); }
++	~CAutoFly() override { StopThink(); }
++	void OnShutdown() override { StopThink(); }
++	void OnMapLoad() override { StopThink(); }
++	void OnConsoleInit() override;
++	void OnReset() override;
++	void OnRender() override;
++
++	enum
++	{
++		TYPE_OFF = 0,
++		TYPE_SHOW,
++		TYPE_HAMMER,
++		TYPE_SWAP,
++		TYPE_HANG,
++		TYPE_KINTA,
++		TYPE_SPEED,
++		TYPE_PSEUDOFLY,
++		TYPE_HOOK,
++		TYPE_TRIPLE,
++		NUM_TYPES,
++	};
++	int Type() const { return m_Type; }
++	void SetType(int Type);
++	bool Pseudo() const { return m_Pseudo; }
++	void SetPseudo(bool On);
++	bool AutoAled() const { return m_AutoAled; }
++	void SetAutoAled(bool On);
++	static bool IsCamType(int Type) { return Type == TYPE_HAMMER || (Type >= TYPE_KINTA && Type < NUM_TYPES); }
++	bool FreeCam() const { return IsCamType(m_Type) && Allowed(); }
++	vec2 CamPos() const { return m_CamPos; }
++	vec2 Target() const; // where the flight is heading
++	bool OnInput(const IInput::CEvent &Event) override;
++	void OnRelease() override;
++	bool OnCursorMove(float x, float y, IInput::ECursorType CursorType) override;
++	bool Allowed() const; // connected to a local / LAN server
++
++	// called from CGameClient::OnSnapInput
++	int OverrideMain(int *pData, int Size);
++	bool OverrideDummy(int *pData, int *pSize);
++	void OnDummySwap();
++
++private:
++	static void ConAutoFly(IConsole::IResult *pResult, void *pUserData);
++	static void ConToggle(IConsole::IResult *pResult, void *pUserData);
++	static void ConShowFly(IConsole::IResult *pResult, void *pUserData);
++	static void ConShowToggle(IConsole::IResult *pResult, void *pUserData);
++	void ReleaseFire(CNetObj_PlayerInput &User, int Slot);
++
++	bool Plan();
++	static void ConStyle(IConsole::IResult *pResult, void *pUserData);
++	bool HangOnCeiling(); // dead still: one tap of the hook every few ticks
++	vec2 FlyTarget() const; // camera spot, adjusted for the style
++	void TripleHook(); // the lower tee drags a third tee between hits
++	void PlanAled(const int *pUserMain); // decides which tee has to swing right now
++	static void ConAutoAled(IConsole::IResult *pResult, void *pUserData);
++	// one planning step, normally run on a worker thread one tick ahead
++	struct STask
++	{
++		int m_Kind; // TYPE_HAMMER (any hammer style), TYPE_SHOW, TYPE_SWAP, TYPE_HANG
++		vec2 m_Target;
++		int m_Style;
++		int m_Samples, m_Deadzone, m_Stagger;
++	};
++	struct SResult
++	{
++		autofly::SCmd m_aCmd[2];
++		bool m_Direct = false; // aim straight at the partner
++	};
++	SResult Think(const CModel &Start, const STask &Task, int Tick, int BudgetMs);
++	bool RunPlan(const STask &Task, const CCharacterCore &Main); // applies the plan for this tick
++	void StopThink(); // waits for the worker thread
++	static void ConPseudo(IConsole::IResult *pResult, void *pUserData);
++	bool PlanTrick(const CCharacterCore *pDummy);
++	void FinishPlan(int Now, const CCharacterCore &Main);
++	static void ConSwapFly(IConsole::IResult *pResult, void *pUserData);
++	static void ConHangFly(IConsole::IResult *pResult, void *pUserData);
++	bool ManualInput() const;
++	vec2 CursorTarget() const;
++
++	int m_Type = TYPE_OFF;
++	bool m_HangPressed = false;
++	int m_ThirdTicks = 0;
++	bool m_AutoAled = false; // swings for the player when the hit gets the partner out of freeze
++	bool m_aAledSwing[2] = {false, false}; // by tee slot: 0 controlled, 1 dummy
++	bool m_AledDanger = false; // a tee is frozen or about to be
++	vec2 m_AledAim = vec2(0, -1);
++	bool m_Pseudo = false; // aim and swing the dummy hammer for the player's own pseudofly
++	int m_PseudoNext = 0;
++	vec2 m_Glide = vec2(0, 0);
++	int m_CrossUntil = 0;
++	// auto-aled is searched on a worker thread, one tick ahead, so it costs no FPS
++	std::future<SResult> m_Job;
++	std::unique_ptr<CModel> m_pJobModel;
++	bool m_Direct = false;
++	vec2 m_Tunnel = vec2(0, 0); // set point in narrow corridors
++	int m_JobTick = -1;
++	vec2 m_Anchor = vec2(0, 0); // SwapFly / HangFly spot, moved with the arrow keys
++	bool m_aArrow[4] = {false, false, false, false}; // left, right, up, down
++	bool m_UseHammer = false;
++	autofly::CTrick<CModel> m_Trick;
++	vec2 m_CamPos = vec2(0, 0);
++	autofly::CHammerFly<CModel> m_Hammer;
++	int m_aNextSwing[2] = {0, 0}; // by tee slot: predicted tick when the hammer is ready
++	int m_aSwingTick[2] = {-10, -10};
++	int m_aFire[2] = {0, 0};
++	bool m_aFiring[2] = {false, false};
++	bool m_MainControlled = false;
++	bool m_DummyControlled = false;
++	bool m_DummyPlanned = false;
++	int m_Status = -1; // last reported: 1 = flying with dummy, 0 = dummy not usable
++	int64_t m_ManualUntil = 0;
++
++	CModel m_Model;
++	autofly::CPlanner<CModel> m_Planner;
++	autofly::SCmd m_aCmd[2];
++	vec2 m_aAim[2];
++
++};
++
++#endif
+diff --git a/src/game/client/components/autofly_hammer.h b/src/game/client/components/autofly_hammer.h
+new file mode 100644
+index 0000000..58122f0
+--- /dev/null
++++ b/src/game/client/components/autofly_hammer.h
+@@ -0,0 +1,179 @@
++// AutoFly hammerfly: the lower tee hammers the upper one, the upper one hooks the
++// lower one to drag it up. Every tick a few variants of this policy are simulated
++// ahead and the steadiest one is used.
++#ifndef GAME_CLIENT_COMPONENTS_AUTOFLY_HAMMER_H
++#define GAME_CLIENT_COMPONENTS_AUTOFLY_HAMMER_H
++
++#include "autofly_logic.h"
++
++namespace autofly
++{
++struct SMode
++{
++	float m_Glide; // how fast the set point travels to the target, units per tick
++	float m_Lean; // max horizontal offset the pair aims for
++	float m_SpeedCost; // penalty for speed: higher = calmer
++	float m_MinGap; // pseudofly: the tees should not touch
++	bool m_Jumps; // speedfly: the driver double jumps right before the hit
++};
++
++inline SMode Mode(int Index)
++{
++	static const SMode s_aModes[5] = {
++		{3.5f, 120.0f, 6.0f, 0.0f, false}, // calm
++		{7.0f, 260.0f, 2.0f, 0.0f, false}, // normal
++		{14.0f, 600.0f, 0.5f, 0.0f, false}, // fast
++		{26.0f, 900.0f, 0.0f, 0.0f, true}, // speedfly
++		{8.0f, 300.0f, 1.0f, 38.0f, false}, // pseudofly
++	};
++	return s_aModes[std::clamp(Index, 0, 4)];
++}
++
++template<class Model>
++class CHammerFly
++{
++public:
++	void Reset() { *this = CHammerFly(); }
++	// 1e8 and more: every variant runs into freeze
++	float BestCost() const { return m_BestCost; }
++
++	void Update(const Model &Start, vec2 RealTarget, const SMode &Settings, SCmd (&aOut)[2])
++	{
++		// the set point glides to the target instead of jumping, so the flight stays level
++		const vec2 Center = (Start.Pos(0) + Start.Pos(1)) * 0.5f;
++		if(!m_HasGoal || distance(m_Goal, Center) > 400.0f)
++			m_Goal = Center;
++		m_HasGoal = true;
++		vec2 Step = RealTarget - m_Goal;
++		if(length(Step) > Settings.m_Glide)
++			Step = normalize(Step) * Settings.m_Glide;
++		if(distance(m_Goal + Step, Center) < 200.0f || distance(m_Goal + Step, Center) < distance(m_Goal, Center))
++			m_Goal += Step;
++		const vec2 Target = m_Goal;
++		SParams Best = m_Last;
++		float BestCost = Cost(Start, Target, Settings, Best);
++		for(float Offset : {-96.0f, -48.0f, 0.0f, 48.0f})
++			for(float HookGap : {50.0f, 75.0f, 110.0f, 160.0f, 9999.0f})
++				for(float Release : {45.0f, 60.0f, 90.0f})
++				{
++					const SParams P = {Offset, HookGap, Release, Settings.m_Jumps && HookGap > 60.0f};
++					const float Value = Cost(Start, Target, Settings, P);
++					if(Value < BestCost * 0.97f) // don't switch styles for tiny gains
++					{
++						BestCost = Value;
++						Best = P;
++					}
++				}
++		m_Last = Best;
++		m_BestCost = BestCost;
++		Policy(Start, Target, Settings, Best, m_State, aOut);
++	}
++
++private:
++	static constexpr int STEPS = 36;
++	struct SParams
++	{
++		float m_Offset, m_HookGap, m_Release;
++		bool m_Jump;
++	};
++	struct SState
++	{
++		int m_aHook[2] = {0, 0}; // age of the current hook, 0 = released
++		int m_aWait[2] = {0, 0};
++	};
++
++	static float Clamp(float v, float Max) { return std::clamp(v, -Max, Max); }
++
++	static void Policy(const Model &M, vec2 Target, const SMode &Settings, const SParams &P, SState &State, SCmd (&aCmd)[2])
++	{
++		aCmd[0] = SCmd();
++		aCmd[1] = SCmd();
++		const int Low = M.Pos(0).y > M.Pos(1).y + 4.0f ? 0 : 1;
++		const int High = Low ^ 1;
++		const vec2 Center = (M.Pos(0) + M.Pos(1)) * 0.5f;
++		const vec2 Vel = (M.Vel(0) + M.Vel(1)) * 0.5f;
++		const bool Lift = Center.y + Vel.y * 10.0f > Target.y + P.m_Offset;
++		const float Gap = distance(M.Pos(0), M.Pos(1));
++
++		// the upper tee leads sideways, the lower one stays under it
++		const float Lead = Target.x + 0.0f;
++		const float Want = M.Pos(High).x + Clamp(Lead - M.Pos(High).x, Settings.m_Lean);
++		// synchronous: one common steering for the pair, plus a small correction that
++		// pulls each tee back into line. In line, both get exactly the same input.
++		const float Common = Want - Center.x - Vel.x * 8.0f;
++		for(int i = 0; i < 2; i++)
++		{
++			const float Fix = (Center.x - M.Pos(i).x) * 2.0f - (M.Vel(i).x - Vel.x) * 4.0f;
++			const float Error = std::abs(Fix) > 24.0f ? Fix : Common;
++			aCmd[i].m_Direction = Error > 10.0f ? 1 : (Error < -10.0f ? -1 : 0);
++		}
++
++		if(Lift && M.CanHammer(Low))
++		{
++			aCmd[Low].m_Hammer = true;
++			if(P.m_Jump)
++				aCmd[High].m_Jump = true;
++		}
++
++		for(int i = 0; i < 2; i++)
++		{
++			if(State.m_aWait[i] > 0)
++				State.m_aWait[i]--;
++			if(State.m_aHook[i] > 0)
++			{
++				const bool Missed = State.m_aHook[i] > 6 && !M.HookGrabbed(i);
++				if(i != High || Gap < P.m_Release || Missed || State.m_aHook[i] > 24)
++				{
++					State.m_aHook[i] = 0;
++					State.m_aWait[i] = 3;
++				}
++				else
++					State.m_aHook[i]++;
++			}
++			else if(i == High && Lift && State.m_aWait[i] == 0 && Gap > P.m_HookGap && Gap < 340.0f)
++				State.m_aHook[i] = 1;
++			aCmd[i].m_Hook = State.m_aHook[i] > 0;
++			aCmd[i].m_AimMode = AIM_PARTNER;
++		}
++
++		// take off: the upper tee jumps off the floor once
++		if(Lift && M.Grounded(High))
++			aCmd[High].m_Jump = true;
++	}
++
++	float Cost(const Model &Start, vec2 Target, const SMode &Settings, const SParams &P) const
++	{
++		Model M = Start;
++		SState State = m_State;
++		float Sum = 0.0f;
++		for(int t = 0; t < STEPS; t++)
++		{
++			SCmd aCmd[2];
++			Policy(M, Target, Settings, P, State, aCmd);
++			M.Step(aCmd);
++			if(M.Danger(0) || M.Danger(1))
++				return 1e9f - t * 1e6f + Sum;
++			const vec2 Center = (M.Pos(0) + M.Pos(1)) * 0.5f;
++			const vec2 Vel = (M.Vel(0) + M.Vel(1)) * 0.5f;
++			Sum += std::abs(Center.y - Target.y) * 1.5f + std::abs(Vel.y) * (6.0f + Settings.m_SpeedCost);
++			Sum += std::min(std::abs(Center.x - Target.x), 600.0f) * 0.3f + std::abs(Vel.x) * Settings.m_SpeedCost;
++			Sum += std::abs(M.Pos(0).x - M.Pos(1).x) * 2.0f;
++			Sum += std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 55.0f) * 0.6f; // stay in hammer reach
++			Sum += std::max(0.0f, Settings.m_MinGap - distance(M.Pos(0), M.Pos(1))) * 6.0f;
++			Sum += std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 150.0f) * 2.0f;
++			if(M.Grounded(0) || M.Grounded(1))
++				Sum += 80.0f;
++		}
++		const vec2 Center = (M.Pos(0) + M.Pos(1)) * 0.5f;
++		const float VelY = (M.Vel(0).y + M.Vel(1).y) * 0.5f;
++		return Sum + std::abs(Center.y + VelY * 12.0f - Target.y) * 12.0f;
++	}
++
++	SParams m_Last = {0.0f, 75.0f, 60.0f, false};
++	SState m_State;
++	float m_BestCost = 0.0f;
++	vec2 m_Goal = vec2(0, 0);
++	bool m_HasGoal = false;
++};
++}
++#endif
+diff --git a/src/game/client/components/autofly_logic.h b/src/game/client/components/autofly_logic.h
+new file mode 100644
+index 0000000..77888f9
+--- /dev/null
++++ b/src/game/client/components/autofly_logic.h
+@@ -0,0 +1,269 @@
++// AutoFly planner: sampling-based predictive control. It does not depend on the
++// engine; the physics is supplied by a copyable Model, so it can be tested offline.
++#ifndef GAME_CLIENT_COMPONENTS_AUTOFLY_LOGIC_H
++#define GAME_CLIENT_COMPONENTS_AUTOFLY_LOGIC_H
++
++#include <base/vmath.h>
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <functional>
++
++namespace autofly
++{
++constexpr int HORIZON = 40;
++constexpr int AIM_PARTNER = 8; // 0..7 are fixed angles in 45 degree steps
++
++struct SCmd
++{
++	int m_Direction = 0;
++	bool m_Jump = false;
++	bool m_Hook = false;
++	bool m_Hammer = false; // swing the hammer at the partner this tick
++	bool m_Save = false; // keep the swing for when the partner is frozen
++	int m_AimMode = 6; // up
++};
++
++struct SPlan
++{
++	SCmd m_aaCmd[HORIZON][2];
++};
++
++inline vec2 AimVector(int Mode, vec2 Self, vec2 Partner, vec2 PartnerVel)
++{
++	if(Mode == AIM_PARTNER)
++		return Partner + PartnerVel * (distance(Self, Partner) / 80.0f) - Self;
++	const float a = Mode * 3.14159265f / 4.0f;
++	return vec2(std::cos(a), std::sin(a)) * 100.0f;
++}
++
++struct STuning
++{
++	int m_Samples = 300;
++	float m_Deadzone = 90.0f;
++	int m_Stagger = 3; // min ticks between new hooks / jumps of the two tees
++	std::function<bool()> m_OutOfTime; // optional CPU budget
++};
++
++// Model must provide: int NumTees() const; vec2 Pos(int) const; vec2 Vel(int) const;
++// bool Danger(int) const; void Step(const SCmd (&)[2]);
++template<class Model>
++class CPlanner
++{
++public:
++	void Reset()
++	{
++		m_Plan = SPlan();
++		m_Hover = false;
++		m_BestDist = 1e9f;
++		m_StuckTicks = 0;
++		m_aLastCmd[0] = m_aLastCmd[1] = SCmd();
++	}
++	vec2 Goal() const { return m_Goal; }
++
++	// returns the commands for this tick
++	void Update(const Model &Start, vec2 Target, const STuning &Tune, SCmd (&aOut)[2])
++	{
++		if(Start.NumTees() > 1)
++			Target = Start.LiftTarget(Target); // fly, don't walk
++		const vec2 Center = CenterOf(Start);
++		if(distance(Center, Target) < Tune.m_Deadzone)
++		{
++			if(!m_Hover)
++				m_Anchor = Target;
++			m_Hover = true;
++		}
++		else if(distance(Center, Target) > Tune.m_Deadzone * 1.5f)
++			m_Hover = false;
++		m_Goal = m_Hover ? m_Anchor : Target;
++
++		// anti-stuck: drop the old plan if there was no progress for 3 seconds
++		const float Dist = distance(Center, m_Goal);
++		if(m_Hover || Dist < m_BestDist - 24.0f || Dist > m_BestDist + 600.0f)
++		{
++			m_BestDist = Dist;
++			m_StuckTicks = 0;
++		}
++		else if(++m_StuckTicks > 150)
++		{
++			m_Plan = SPlan();
++			m_BestDist = Dist;
++			m_StuckTicks = 0;
++		}
++
++		SPlan Best = m_Plan;
++		float BestCost = Cost(Start, Best, Tune);
++		// structured candidates: the two tees take turns hooking each other
++		if(Start.NumTees() > 1)
++		{
++			for(int Period = 8; Period <= 24; Period += 4)
++				for(int First = 0; First < 2; First++)
++					for(int Len = 3; Len < Period / 2 + 2; Len += 2)
++					for(int Takeoff = 0; Takeoff < 2; Takeoff++)
++					{
++						SPlan Cand = m_Plan;
++						for(int t = 0; t < HORIZON; t++)
++							for(int i = 0; i < 2; i++)
++							{
++								const int Phase = (t + Period - 1 + (i == First ? 0 : Period / 2)) % Period;
++								Cand.m_aaCmd[t][i].m_Hook = Phase < Len;
++								Cand.m_aaCmd[t][i].m_AimMode = AIM_PARTNER;
++								if(Takeoff) // one jumps, the other follows later
++									Cand.m_aaCmd[t][i].m_Jump = t == (i == First ? 0 : 7);
++								const float Off = m_Goal.x - Start.Pos(i).x - Start.Vel(i).x * 8.0f;
++								Cand.m_aaCmd[t][i].m_Direction = Off > 24.0f ? 1 : (Off < -24.0f ? -1 : 0);
++							}
++						const float Value = Cost(Start, Cand, Tune);
++						if(Value < BestCost)
++						{
++							BestCost = Value;
++							Best = Cand;
++						}
++					}
++		}
++		for(int s = 0; s < Tune.m_Samples; s++)
++		{
++			if(Tune.m_OutOfTime && s % 8 == 0 && Tune.m_OutOfTime())
++				break;
++			SPlan Cand = Best;
++			const int Changes = 1 + Rand(3);
++			for(int c = 0; c < Changes; c++)
++				Mutate(Cand, Start.NumTees());
++			const float Value = Cost(Start, Cand, Tune);
++			if(Value < BestCost)
++			{
++				BestCost = Value;
++				Best = Cand;
++			}
++		}
++		for(int i = 0; i < 2; i++)
++		{
++			aOut[i] = Best.m_aaCmd[0][i];
++			m_aLastCmd[i] = aOut[i];
++		}
++		// shift the plan by one tick
++		for(int t = 0; t + 1 < HORIZON; t++)
++			for(int i = 0; i < 2; i++)
++				m_Plan.m_aaCmd[t][i] = Best.m_aaCmd[t + 1][i];
++		for(int i = 0; i < 2; i++)
++			m_Plan.m_aaCmd[HORIZON - 1][i] = Best.m_aaCmd[HORIZON - 1][i];
++	}
++
++private:
++	static vec2 CenterOf(const Model &M)
++	{
++		return M.NumTees() > 1 ? (M.Pos(0) + M.Pos(1)) * 0.5f : M.Pos(0);
++	}
++
++	int Rand(int n)
++	{
++		m_Seed ^= m_Seed << 13;
++		m_Seed ^= m_Seed >> 17;
++		m_Seed ^= m_Seed << 5;
++		return (int)(m_Seed % (uint32_t)n);
++	}
++
++	void Mutate(SPlan &Plan, int Tees)
++	{
++		const int i = Tees > 1 ? Rand(2) : 0;
++		const int From = Rand(4) == 0 ? 0 : Rand(HORIZON);
++		const int To = std::min(HORIZON, From + 2 + Rand(16));
++		switch(Rand(4))
++		{
++		case 0:
++		{
++			const int Dir = Rand(3) - 1;
++			for(int t = From; t < To; t++)
++				Plan.m_aaCmd[t][i].m_Direction = Dir;
++			break;
++		}
++		case 1: // single jump press
++			for(int t = From; t < To; t++)
++				Plan.m_aaCmd[t][i].m_Jump = t == From + 1;
++			break;
++		case 2: // release, then a new hook
++		{
++			// with a partner the tees only hook each other, never the walls
++			const int Mode = Tees > 1 ? AIM_PARTNER : Rand(8);
++			for(int t = From; t < To; t++)
++			{
++				Plan.m_aaCmd[t][i].m_Hook = t != From;
++				Plan.m_aaCmd[t][i].m_AimMode = Mode;
++			}
++			break;
++		}
++		default:
++			for(int t = From; t < To; t++)
++				Plan.m_aaCmd[t][i].m_Hook = false;
++			break;
++		}
++	}
++
++	float Cost(const Model &Start, const SPlan &Plan, const STuning &Tune) const
++	{
++		Model M = Start;
++		float Sum = 0.0f;
++		bool aHook[2] = {m_aLastCmd[0].m_Hook, m_aLastCmd[1].m_Hook};
++		bool aJump[2] = {m_aLastCmd[0].m_Jump, m_aLastCmd[1].m_Jump};
++		int aLastHook[2] = {-100, -100};
++		int aLastJump[2] = {-100, -100};
++		for(int t = 0; t < HORIZON; t++)
++		{
++			const SCmd(&aCmd)[2] = Plan.m_aaCmd[t];
++			M.Step(aCmd);
++			for(int i = 0; i < M.NumTees(); i++)
++			{
++				if(M.NumTees() > 1 && M.Grounded(i))
++					Sum += 120.0f;
++				if(M.Danger(i))
++					return 1e9f - t * 1e6f + Sum; // dying later is still better
++				// keep some air between the tee and freeze
++				if(M.NearDanger(i))
++					Sum += 40.0f;
++				// phase shift between the two tees
++				if(aCmd[i].m_Hook && !aHook[i])
++				{
++					if(t - aLastHook[i ^ 1] < Tune.m_Stagger)
++						Sum += 150.0f;
++					aLastHook[i] = t;
++					Sum += 8.0f;
++				}
++				if(aCmd[i].m_Jump && !aJump[i])
++				{
++					if(t - aLastJump[i ^ 1] < Tune.m_Stagger)
++						Sum += 150.0f;
++					aLastJump[i] = t;
++				}
++				aHook[i] = aCmd[i].m_Hook;
++				aJump[i] = aCmd[i].m_Jump;
++			}
++			const float Weight = 0.3f + 1.4f * t / HORIZON;
++			Sum += distance(CenterOf(M), m_Goal) * Weight;
++			Sum += std::max(0.0f, CenterOf(M).y - m_Goal.y) * 0.5f * Weight;
++			if(M.NumTees() > 1)
++				Sum += std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 240.0f) * 8.0f * Weight;
++		}
++		// terminal state: where the pair will drift to
++		vec2 Vel = M.Vel(0);
++		if(M.NumTees() > 1)
++			Vel = (Vel + M.Vel(1)) * 0.5f;
++		Sum += distance(CenterOf(M) + Vel * 10.0f, m_Goal) * 12.0f;
++		Sum += std::max(0.0f, CenterOf(M).y + Vel.y * 30.0f - m_Goal.y) * 10.0f;
++		// never plan into a fall that can't be recovered from
++		for(int i = 0; i < M.NumTees(); i++)
++			Sum += std::max(0.0f, std::max(M.Vel(i).y - 8.0f, -M.Vel(i).y - 13.0f)) * 400.0f;
++		return Sum;
++	}
++
++	SPlan m_Plan;
++	SCmd m_aLastCmd[2];
++	uint32_t m_Seed = 2463534242u;
++	bool m_Hover = false;
++	float m_BestDist = 1e9f;
++	int m_StuckTicks = 0;
++	vec2 m_Anchor = vec2(0, 0);
++	vec2 m_Goal = vec2(0, 0);
++};
++}
++#endif
+diff --git a/src/game/client/components/autofly_tricks.h b/src/game/client/components/autofly_tricks.h
+new file mode 100644
+index 0000000..f753c9b
+--- /dev/null
++++ b/src/game/client/components/autofly_tricks.h
+@@ -0,0 +1,282 @@
++// SwapFly and HangFly: a sampling search over hook / hammer / movement inputs,
++// every candidate is simulated ahead with the game physics.
++#ifndef GAME_CLIENT_COMPONENTS_AUTOFLY_TRICKS_H
++#define GAME_CLIENT_COMPONENTS_AUTOFLY_TRICKS_H
++
++#include "autofly_logic.h"
++
++namespace autofly
++{
++constexpr int TRICK_HORIZON = 30;
++constexpr int CROSS_HORIZON = 60; // crossing freeze needs a longer look ahead
++constexpr float SWAP_PERIOD = 50.0f; // ticks per full turn (1 second)
++
++template<class Model>
++class CTrick
++{
++public:
++	enum EKind
++	{
++		SWAP, // the two tees circle around the anchor
++		HANG_WALL, // tee 0 hangs alone on wall / ceiling hooks
++		HANG_PAIR, // nothing to hook: the dummy keeps tee 0 up
++		FLY, // steady hammerfly to the anchor
++		TUNNEL, // narrow freeze corridor: never touch freeze, move slowly
++		CROSS, // fly through freeze to the anchor, unfreezing each other
++	};
++
++	void Reset() { *this = CTrick(); }
++	float BestCost() const { return m_BestCost; }
++	bool Safe() const { return m_Safe; } // the chosen plan does not leave both tees frozen
++	// take over another searcher's plan, but keep exploring differently
++	void Adopt(const CTrick &Winner, uint32_t Seed)
++	{
++		*this = Winner;
++		m_Seed ^= Seed;
++		if(!m_Seed)
++			m_Seed = Seed;
++	}
++
++	// aOut[1] is meaningful only if the model has two tees
++	void Update(const Model &Start, vec2 Anchor, EKind Kind, int Samples, const std::function<bool()> &OutOfTime, SCmd (&aOut)[2])
++	{
++		if(Kind != m_Kind)
++		{
++			Reset();
++			m_Kind = Kind;
++		}
++		const int Tees = Start.NumTees();
++		SPlan Best = m_Plan;
++		float BestCost = Cost(Start, Anchor, Best);
++
++		// seeds: keep hammering, and steady hook pulses at different angles / periods
++		for(int Period = 6; Period <= 14; Period += 4)
++			for(int Len = 2; Len < Period; Len += 3)
++				for(int Aim = 0; Aim < (Kind == HANG_WALL ? 8 : 1); Aim++)
++				{
++					SPlan Cand = m_Plan;
++					for(int t = 0; t < Horizon(); t++)
++						for(int i = 0; i < Tees; i++)
++						{
++							SCmd &Cmd = Cand.m_aaCmd[t][i];
++							Cmd.m_Hook = (t + i * Period / 2) % Period < Len && t % Period != 0;
++							Cmd.m_AimMode = Kind == HANG_WALL ? Aim : AIM_PARTNER;
++							Cmd.m_Hammer = Kind != HANG_WALL;
++						}
++					Try(Start, Anchor, Cand, Best, BestCost);
++				}
++
++		// freeze crossing: one launches the other, then one hooks to drag the frozen one along
++		if(Kind == CROSS && Tees > 1)
++		{
++			for(int Who = 0; Who < 2; Who++)
++				for(int From : {0, 6, 12, 20, 28})
++					for(int Len : {8, 16, 30})
++						for(int Jump : {0, 1})
++						{
++							SPlan Cand = m_Plan;
++							for(int t = 0; t < CROSS_HORIZON; t++)
++								for(int i = 0; i < 2; i++)
++								{
++									SCmd &Cmd = Cand.m_aaCmd[t][i];
++									Cmd.m_Hammer = true;
++									Cmd.m_Hook = i == Who && t >= From && t < From + Len;
++									Cmd.m_AimMode = AIM_PARTNER;
++									Cmd.m_Jump = Jump && i == Who && t == From / 2 + 1;
++								}
++							Try(Start, Anchor, Cand, Best, BestCost);
++						}
++		}
++
++		if((Kind == FLY || Kind == SWAP) && Tees > 1)
++		{
++			const int High = Start.Pos(0).y < Start.Pos(1).y ? 0 : 1;
++			for(int From : {0, 4, 9, 15})
++				for(int Len : {0, 5, 10, 18})
++					for(int Jump : {-1, 0, 1})
++					{
++						SPlan Cand = m_Plan;
++						for(int t = 0; t < Horizon(); t++)
++							for(int i = 0; i < 2; i++)
++							{
++								SCmd &Cmd = Cand.m_aaCmd[t][i];
++								const float Error = Anchor.x - Start.Pos(i).x - Start.Vel(i).x * 8.0f;
++								Cmd.m_Direction = Error > 16.0f ? 1 : (Error < -16.0f ? -1 : 0);
++								Cmd.m_Hammer = true;
++								Cmd.m_Hook = i == High && t >= From && t < From + Len;
++								Cmd.m_AimMode = AIM_PARTNER;
++								Cmd.m_Jump = i == Jump && t == 1;
++							}
++						Try(Start, Anchor, Cand, Best, BestCost);
++					}
++		}
++
++		for(int s = 0; s < Samples; s++)
++		{
++			if(s % 8 == 0 && OutOfTime && OutOfTime())
++				break;
++			SPlan Cand = Best;
++			for(int c = 1 + Rand(3); c > 0; c--)
++				Mutate(Cand, Tees);
++			Try(Start, Anchor, Cand, Best, BestCost);
++		}
++
++		m_BestCost = BestCost;
++		if(Kind == CROSS)
++		{
++			Model M = Start;
++			bool Dead = false;
++			for(int t = 0; t < CROSS_HORIZON && !Dead; t++)
++			{
++				M.Step(Best.m_aaCmd[t]);
++				for(int i = 0; i < M.NumTees(); i++)
++					Dead = Dead || M.Fatal(i);
++			}
++			m_Safe = !Dead && !(M.NumTees() > 1 && M.Frozen(0) && M.Frozen(1));
++		}
++		for(int i = 0; i < 2; i++)
++		{
++			aOut[i] = Best.m_aaCmd[0][i];
++			m_aLast[i] = aOut[i];
++		}
++		for(int t = 0; t + 1 < CROSS_HORIZON; t++)
++			for(int i = 0; i < 2; i++)
++				m_Plan.m_aaCmd[t][i] = Best.m_aaCmd[t + 1][i];
++		m_Tick++;
++	}
++
++private:
++	struct SPlan
++	{
++		SCmd m_aaCmd[CROSS_HORIZON][2];
++	};
++
++	int Horizon() const { return m_Kind == CROSS ? CROSS_HORIZON : (m_Kind == TUNNEL || m_Kind == FLY || m_Kind == SWAP ? 45 : TRICK_HORIZON); }
++
++	int Rand(int n)
++	{
++		m_Seed ^= m_Seed << 13;
++		m_Seed ^= m_Seed >> 17;
++		m_Seed ^= m_Seed << 5;
++		return (int)(m_Seed % (uint32_t)n);
++	}
++
++	void Try(const Model &Start, vec2 Anchor, const SPlan &Cand, SPlan &Best, float &BestCost)
++	{
++		const float Value = Cost(Start, Anchor, Cand);
++		if(Value < BestCost)
++		{
++			BestCost = Value;
++			Best = Cand;
++		}
++	}
++
++	void Mutate(SPlan &Plan, int Tees)
++	{
++		const int i = Tees > 1 ? Rand(2) : 0;
++		const int From = Rand(3) == 0 ? 0 : Rand(Horizon());
++		const int To = std::min(Horizon(), From + 1 + Rand(m_Kind == CROSS ? 30 : 12));
++		const int What = Rand(5);
++		const int Dir = Rand(3) - 1;
++		const int Aim = m_Kind == HANG_WALL ? Rand(8) : AIM_PARTNER;
++		const bool Hammer = m_Kind != HANG_WALL && Rand(3) != 0;
++		for(int t = From; t < To; t++)
++		{
++			SCmd &Cmd = Plan.m_aaCmd[t][i];
++			if(What == 0)
++				Cmd.m_Direction = Dir;
++			else if(What == 1)
++				Cmd.m_Jump = t == From + 1;
++			else if(What == 2)
++			{
++				Cmd.m_Hook = t != From;
++				Cmd.m_AimMode = Aim;
++			}
++			else if(What == 3)
++				Cmd.m_Hook = false;
++			else
++			{
++				Cmd.m_Hammer = Hammer;
++				Cmd.m_Save = m_Kind == CROSS && Dir == 0;
++			}
++		}
++	}
++
++	float Cost(const Model &Start, vec2 Anchor, const SPlan &Plan) const
++	{
++		Model M = Start;
++		float Sum = 0.0f;
++		for(int t = 0; t < Horizon(); t++)
++		{
++			M.Step(Plan.m_aaCmd[t]);
++			for(int i = 0; i < M.NumTees(); i++)
++				if(m_Kind == CROSS ? M.Fatal(i) : M.Danger(i))
++					return 1e9f - t * 1e6f + Sum;
++			const float Weight = 0.5f + (float)t / Horizon();
++			if(m_Kind == HANG_WALL)
++			{
++				Sum += (distance(M.Pos(0), Anchor) + length(M.Vel(0)) * 5.0f) * Weight;
++				continue;
++			}
++			const vec2 Center = (M.Pos(0) + M.Pos(1)) * 0.5f;
++			const vec2 Vel = (M.Vel(0) + M.Vel(1)) * 0.5f;
++			if(m_Kind == CROSS)
++			{
++				const int Frozen = (int)M.Frozen(0) + (int)M.Frozen(1);
++				// the tee closer to the goal pulls the plan through the band
++				Sum += (std::min(distance(M.Pos(0), Anchor), distance(M.Pos(1), Anchor)) + distance(Center, Anchor)) * Weight * 0.7f;
++				Sum += Frozen * 6.0f + (Frozen == 2 ? 60.0f : 0.0f);
++				if(t == Horizon() - 1)
++				{
++					Sum += Frozen == 2 ? 40000.0f : Frozen * 600.0f;
++					Sum += std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 120.0f) * 20.0f + length(Vel) * 20.0f;
++				}
++				continue;
++			}
++			if(m_Kind == FLY)
++			{
++				Sum += (std::abs(Center.x - Anchor.x) * 1.3f + std::abs(Center.y - Anchor.y) * 1.3f + std::abs(Vel.y) * 3.0f + std::abs(Vel.x) * 0.3f) * Weight;
++				Sum += std::max(0.0f, Center.y - Anchor.y - 80.0f) * 2.0f * Weight; // falling is the worst
++				Sum += (std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 60.0f) * 0.8f + std::abs(M.Pos(0).x - M.Pos(1).x) * 0.4f) * Weight;
++				if(M.Grounded(0) || M.Grounded(1))
++					Sum += 60.0f;
++				if(t == Horizon() - 1)
++					Sum += std::abs(Center.y + Vel.y * 15.0f - Anchor.y) * 15.0f + std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 80.0f) * 20.0f;
++				continue;
++			}
++			if(m_Kind == TUNNEL)
++			{
++				Sum += (distance(Center, Anchor) + length(Vel) * 6.0f + std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 70.0f)) * Weight;
++				for(int i = 0; i < 2; i++)
++					if(M.NearDanger(i))
++						Sum += 250.0f;
++				continue;
++			}
++			if(m_Kind == HANG_PAIR)
++			{
++				Sum += (distance(M.Pos(0), Anchor) * 1.5f + distance(Center, Anchor) * 0.5f + length(Vel) * 4.0f) * Weight;
++				Sum += std::max(0.0f, distance(M.Pos(0), M.Pos(1)) - 90.0f) * Weight;
++				continue;
++			}
++			// both tees follow opposite points of a circle
++			const float a = 2.0f * 3.14159265f * (m_Tick + t + 1) / SWAP_PERIOD;
++			const vec2 Arm(std::cos(a) * 55.0f, std::sin(a) * 70.0f);
++			const vec2 Rel = (M.Pos(0) - M.Pos(1)) * 0.5f;
++			Sum += (distance(Center, Anchor) + distance(Rel, Arm) + std::abs(Vel.y) * 3.0f) * Weight;
++			Sum += std::max(0.0f, Center.y - Anchor.y - 80.0f) * 3.0f * Weight;
++			if(t == Horizon() - 1)
++				Sum += std::max(0.0f, Center.y + Vel.y * 20.0f - Anchor.y) * 20.0f;
++		}
++		return Sum;
++	}
++
++	SPlan m_Plan;
++	SCmd m_aLast[2];
++	EKind m_Kind = SWAP;
++	int m_Tick = 0;
++	float m_BestCost = 1e18f;
++	bool m_Safe = true;
++	uint32_t m_Seed = 88675123u;
++};
++}
++#endif
+diff --git a/src/game/client/components/camera.cpp b/src/game/client/components/camera.cpp
+index 8f52833..22d482b 100644
+--- a/src/game/client/components/camera.cpp
++++ b/src/game/client/components/camera.cpp
+@@ -400,6 +400,11 @@ void CCamera::OnRender()
+ 		m_Center = m_CameraSmoothingCenter;
+ 
+ 	m_PrevCenter = m_Center;
++
++	// AutoFly moves its own camera, without /spec, so the tees stay controllable
++	if(GameClient()->m_AutoFly.FreeCam() && !GameClient()->m_Snap.m_SpecInfo.m_Active)
++		m_Center = GameClient()->m_AutoFly.CamPos();
++	m_Center += GameClient()->m_MyVisuals.ShakeOffset();
+ 	m_PrevSpecId = SpecId;
+ 
+ 	// demo always count as spectating
+diff --git a/src/game/client/components/effects.cpp b/src/game/client/components/effects.cpp
+index 0d5e92b..f017b9b 100644
+--- a/src/game/client/components/effects.cpp
++++ b/src/game/client/components/effects.cpp
+@@ -393,18 +393,21 @@ void CEffects::Explosion(vec2 Pos, float Alpha)
+ 
+ void CEffects::HammerHit(vec2 Pos, float Alpha, float Volume)
+ {
+-	// add the explosion
+-	CParticle p;
+-	p.SetDefault();
+-	p.m_Spr = SPRITE_PART_HIT01;
+-	p.m_Pos = Pos;
+-	p.m_LifeSpan = 0.3f;
+-	p.m_StartSize = 120.0f;
+-	p.m_EndSize = 0.0f;
+-	p.m_Rot = random_angle();
+-	p.m_Color.a = Alpha;
+-	p.m_StartAlpha = Alpha;
+-	GameClient()->m_Particles.Add(CParticles::GROUP_EXPLOSIONS, &p);
++	// add the explosion, unless the resource pack hit sprite is switched off
++	if(!g_Config.m_ClVisNoHit)
++	{
++		CParticle p;
++		p.SetDefault();
++		p.m_Spr = SPRITE_PART_HIT01;
++		p.m_Pos = Pos;
++		p.m_LifeSpan = 0.3f;
++		p.m_StartSize = 120.0f;
++		p.m_EndSize = 0.0f;
++		p.m_Rot = random_angle();
++		p.m_Color.a = Alpha;
++		p.m_StartAlpha = Alpha;
++		GameClient()->m_Particles.Add(CParticles::GROUP_EXPLOSIONS, &p);
++	}
+ 	if(g_Config.m_SndGame)
+ 		GameClient()->m_Sounds.PlayAt(CSounds::CHN_WORLD, SOUND_HAMMER_HIT, Volume, Pos);
+ }
+diff --git a/src/game/client/components/hud.cpp b/src/game/client/components/hud.cpp
+index 3898184..90a2fdc 100644
+--- a/src/game/client/components/hud.cpp
++++ b/src/game/client/components/hud.cpp
+@@ -608,6 +608,9 @@ void CHud::RenderTeambalanceWarning()
+ 
+ void CHud::RenderCursor()
+ {
++	if(GameClient()->m_AutoFly.FreeCam())
++		return;
++
+ 	int CurWeapon = 0;
+ 	vec2 TargetPos;
+ 	float Alpha = 1.0f;
+diff --git a/src/game/client/components/menus.h b/src/game/client/components/menus.h
+index 479b8bc..7a694ee 100644
+--- a/src/game/client/components/menus.h
++++ b/src/game/client/components/menus.h
+@@ -581,6 +581,7 @@ protected:
+ 
+ 	// found in menus_settings_ddnet.cpp
+ 	void RenderSettingsDDNet(CUIRect MainView);
++	void RenderSettingsMyClient(CUIRect MainView);
+ 
+ 	// found in menus_settings_general.cpp
+ 	void RenderSettingsGeneral(CUIRect MainView);
+@@ -717,6 +718,7 @@ public:
+ 		SETTINGS_DDNET,
+ 		SETTINGS_ASSETS,
+ 		SETTINGS_CREDITS,
++		SETTINGS_MYCLIENT,
+ 
+ 		SETTINGS_LENGTH,
+ 	};
+diff --git a/src/game/client/components/menus_settings.cpp b/src/game/client/components/menus_settings.cpp
+index 1efc771..8f5e460 100644
+--- a/src/game/client/components/menus_settings.cpp
++++ b/src/game/client/components/menus_settings.cpp
+@@ -51,7 +51,8 @@ void CMenus::RenderSettings(CUIRect MainView)
+ 		Localize("Sound"),
+ 		Localize("DDNet"),
+ 		Localize("Assets"),
+-		Localize("Credits")};
++		Localize("Credits"),
++		"MyClient"};
+ 	static CButtonContainer s_aTabButtons[SETTINGS_LENGTH];
+ 
+ 	for(int i = 0; i < SETTINGS_LENGTH; i++)
+@@ -120,6 +121,11 @@ void CMenus::RenderSettings(CUIRect MainView)
+ 		GameClient()->m_MenuBackground.ChangePosition(CMenuBackground::POS_SETTINGS_CREDITS);
+ 		RenderSettingsCredits(MainView);
+ 	}
++	else if(g_Config.m_UiSettingsPage == SETTINGS_MYCLIENT)
++	{
++		GameClient()->m_MenuBackground.ChangePosition(CMenuBackground::POS_SETTINGS_CREDITS);
++		RenderSettingsMyClient(MainView);
++	}
+ 	else
+ 	{
+ 		dbg_assert_failed("ui_settings_page invalid");
+diff --git a/src/game/client/components/menus_settings_myclient.cpp b/src/game/client/components/menus_settings_myclient.cpp
+new file mode 100644
+index 0000000..e5922b9
+--- /dev/null
++++ b/src/game/client/components/menus_settings_myclient.cpp
+@@ -0,0 +1,179 @@
++#include "menus.h"
++
++#include <engine/shared/config.h>
++
++#include <game/client/gameclient.h>
++#include <game/client/ui.h>
++
++#include <iterator>
++
++void CMenus::RenderSettingsMyClient(CUIRect MainView)
++{
++	CUIRect Left, Right, Row;
++	MainView.VSplitMid(&Left, &Right, 20.0f);
++	auto Next = [&](CUIRect &Column, float Height = 19.0f) {
++		Column.HSplitTop(Height, &Row, &Column);
++		Column.HSplitTop(3.0f, nullptr, &Column);
++	};
++	auto Title = [&](CUIRect &Column, const char *pText) {
++		Next(Column, 24.0f);
++		Ui()->DoLabel(&Row, pText, 18.0f, TEXTALIGN_ML);
++	};
++	// a button that switches between named values on click
++	auto Cycle = [&](CUIRect &Column, CButtonContainer *pButton, int *pValue, const char *pLabel, const char *const *ppNames, int Num) {
++		char aBuf[96];
++		str_format(aBuf, sizeof(aBuf), "%s: %s", pLabel, ppNames[*pValue]);
++		Next(Column);
++		if(DoButton_Menu(pButton, aBuf, 0, &Row))
++			*pValue = (*pValue + 1) % Num;
++	};
++
++	// finds the key bound to a command and lets the user change it
++	auto KeyRow = [&](CUIRect Rect, const char *pCommand, CButtonContainer *pReader, CButtonContainer *pClear) {
++		CBindSlot Current = EMPTY_BIND_SLOT;
++		for(int Mod = 0; Mod < KeyModifier::COMBINATION_COUNT && Current == EMPTY_BIND_SLOT; Mod++)
++			for(int Key = KEY_FIRST; Key < KEY_LAST; Key++)
++				if(str_comp(GameClient()->m_Binds.Get(Key, Mod), pCommand) == 0)
++				{
++					Current = CBindSlot(Key, Mod);
++					break;
++				}
++		const auto Result = GameClient()->m_KeyBinder.DoKeyReader(pReader, pClear, &Rect, Current, false);
++		if(!Result.m_Aborted && Result.m_Bind != Current)
++		{
++			if(Current != EMPTY_BIND_SLOT)
++				GameClient()->m_Binds.Bind(Current.m_Key, "", false, Current.m_ModifierMask);
++			if(Result.m_Bind.m_Key != KEY_UNKNOWN)
++				GameClient()->m_Binds.Bind(Result.m_Bind.m_Key, pCommand, false, Result.m_Bind.m_ModifierMask);
++		}
++	};
++
++	// sub pages
++	static int s_Page = 0;
++	static CButtonContainer s_aPages[3];
++	CUIRect Tabs, Tab;
++	MainView.HSplitTop(24.0f, &Tabs, &MainView);
++	MainView.HSplitTop(8.0f, nullptr, &MainView);
++	const char *apPages[3] = {"Функции", "Визуалы", "Лютые"};
++	for(int i = 0; i < 3; i++)
++	{
++		Tabs.VSplitLeft(140.0f, &Tab, &Tabs);
++		if(DoButton_Menu(&s_aPages[i], apPages[i], s_Page == i, &Tab))
++			s_Page = i;
++	}
++	MainView.VSplitMid(&Left, &Right, 20.0f);
++
++	if(s_Page == 0)
++	{
++		CAutoFly &AutoFly = GameClient()->m_AutoFly;
++		struct SFly
++		{
++			int m_Type;
++			const char *m_pName;
++			const char *m_pCommand;
++		};
++		static const SFly s_aFly[] = {
++			{CAutoFly::TYPE_HAMMER, "AutoFly: хамерфлай за камерой", "autofly_toggle"},
++			{CAutoFly::TYPE_SHOW, "ShowFly: хуки за курсором", "showfly_toggle"},
++			{CAutoFly::TYPE_SWAP, "SwapFly: смена мест на точке", "swapfly_toggle"},
++			{CAutoFly::TYPE_HANG, "HangFly: зависание (стрелки)", "hangfly_toggle"},
++			{CAutoFly::TYPE_KINTA, "Кинта (под потолком)", "kintafly_toggle"},
++			{CAutoFly::TYPE_SPEED, "Спидфлай", "speedfly_toggle"},
++			{CAutoFly::TYPE_PSEUDOFLY, "Псевдофлай (бот)", "autopseudo_toggle"},
++			{CAutoFly::TYPE_HOOK, "Хукфлай (без молота)", "hookfly_toggle"},
++			{CAutoFly::TYPE_TRIPLE, "Триплфлай (везёт третьего)", "triplefly_toggle"},
++		};
++		static CButtonContainer s_aBox[std::size(s_aFly)], s_aReaders[std::size(s_aFly)], s_aClears[std::size(s_aFly)], s_Mode;
++		Title(Left, "Полёт (локальный сервер)");
++		Title(Right, "Клавиши");
++		for(size_t i = 0; i < std::size(s_aFly); i++)
++		{
++			Next(Left, 22.0f);
++			if(DoButton_CheckBox(&s_aBox[i], s_aFly[i].m_pName, AutoFly.Type() == s_aFly[i].m_Type, &Row))
++				AutoFly.SetType(AutoFly.Type() == s_aFly[i].m_Type ? CAutoFly::TYPE_OFF : s_aFly[i].m_Type);
++			Next(Right, 22.0f);
++			KeyRow(Row, s_aFly[i].m_pCommand, &s_aReaders[i], &s_aClears[i]);
++		}
++		static CButtonContainer s_PseudoBox, s_PseudoReader, s_PseudoClear;
++		Next(Left, 22.0f);
++		if(DoButton_CheckBox(&s_PseudoBox, "Псевдо-хелпер (не мазать)", AutoFly.Pseudo(), &Row))
++			AutoFly.SetPseudo(!AutoFly.Pseudo());
++		Next(Right, 22.0f);
++		KeyRow(Row, "pseudo_toggle", &s_PseudoReader, &s_PseudoClear);
++		static CButtonContainer s_AledBox, s_AledReader, s_AledClear;
++		Next(Left, 22.0f);
++		if(DoButton_CheckBox(&s_AledBox, "Авто-алед (бьёт сам)", AutoFly.AutoAled(), &Row))
++			AutoFly.SetAutoAled(!AutoFly.AutoAled());
++		Next(Right, 22.0f);
++		KeyRow(Row, "autoaled_toggle", &s_AledReader, &s_AledClear);
++		static const char *const s_apModes[] = {"спокойный", "обычный", "быстрый"};
++		Cycle(Left, &s_Mode, &g_Config.m_ClAutoflyMode, "Режим AutoFly", s_apModes, 3);
++		Next(Left, 22.0f);
++		Ui()->DoScrollbarOption(&g_Config.m_ClAutoflyArrowSpeed, &g_Config.m_ClAutoflyArrowSpeed, &Row, "Скорость стрелок", 1, 16);
++		return;
++	}
++
++	struct SVisual
++	{
++		int *m_pValue;
++		const char *m_pName;
++		const char *m_pCommand;
++	};
++	if(s_Page == 2)
++	{
++		static const SVisual s_aEpic[] = {
++			{&g_Config.m_ClVisTear, "Разрыв", "toggle cl_vis_tear 0 1"},
++			{&g_Config.m_ClVisIce, "Лёд", "toggle cl_vis_ice 0 1"},
++			{&g_Config.m_ClVisDragons, "Драконы", "toggle cl_vis_dragons 0 1"},
++			{&g_Config.m_ClVisAnime, "ALED кадр", "toggle cl_vis_anime 0 1"},
++			{&g_Config.m_ClVisCombo, "Комбо", "toggle cl_vis_combo 0 1"},
++			{&g_Config.m_ClVisPhoenix, "Феникс", "toggle cl_vis_phoenix 0 1"},
++			{&g_Config.m_ClVisStorm, "Гроза", "toggle cl_vis_storm 0 1"},
++			{&g_Config.m_ClVisPlanets, "Планеты", "toggle cl_vis_planets 0 1"},
++		};
++		static CButtonContainer s_aEpicReaders[std::size(s_aEpic)], s_aEpicClears[std::size(s_aEpic)];
++		for(size_t i = 0; i < std::size(s_aEpic); i++)
++		{
++			CUIRect Box, Reader;
++			Next(i < 4 ? Left : Right, 22.0f);
++			Row.VSplitLeft(Row.w * 0.5f, &Box, &Reader);
++			if(DoButton_CheckBox(s_aEpic[i].m_pValue, s_aEpic[i].m_pName, *s_aEpic[i].m_pValue, &Box))
++				*s_aEpic[i].m_pValue ^= 1;
++			KeyRow(Reader, s_aEpic[i].m_pCommand, &s_aEpicReaders[i], &s_aEpicClears[i]);
++		}
++		return;
++	}
++	static const SVisual s_aVisuals[] = {
++		{&g_Config.m_ClVisTrails, "Трейлы", "toggle cl_vis_trails 0 1"},
++		{&g_Config.m_ClVisGhost, "Призраки", "toggle cl_vis_ghost 0 1"},
++		{&g_Config.m_ClVisSpace, "Космос", "toggle cl_vis_space 0 1"},
++		{&g_Config.m_ClVisCircle, "Маг. круг", "toggle cl_vis_circle 0 1"},
++		{&g_Config.m_ClVisLink, "Связь", "toggle cl_vis_link 0 1"},
++		{&g_Config.m_ClVisBlast, "Взрывы", "toggle cl_vis_blast 0 1"},
++		{&g_Config.m_ClVisShake, "Тряска", "toggle cl_vis_shake 0 1"},
++		{&g_Config.m_ClVisMap, "Свет карты", "toggle cl_vis_map 0 1"},
++		{&g_Config.m_ClVisDeath, "Смерть", "toggle cl_vis_death 0 1"},
++		{&g_Config.m_ClVisNoHit, "Без удара", "toggle cl_vis_nohit 0 1"},
++		{&g_Config.m_ClVisHammer, "Молния", "toggle cl_vis_hammer 0 1"},
++		{&g_Config.m_ClVisHook, "Хук", "toggle cl_vis_hook 0 1"},
++		{&g_Config.m_ClVisAura, "Аура", "toggle cl_vis_aura 0 1"},
++		{&g_Config.m_ClVisWings, "Крылья", "toggle cl_vis_wings 0 1"},
++		{&g_Config.m_ClVisHalo, "Нимб", "toggle cl_vis_halo 0 1"},
++		{&g_Config.m_ClVisJump, "Волна", "toggle cl_vis_jump 0 1"},
++		{&g_Config.m_ClAutoflyMarker, "Прицел", "toggle cl_autofly_marker 0 1"},
++	};
++	static CButtonContainer s_aReaders[std::size(s_aVisuals)], s_aClears[std::size(s_aVisuals)], s_Color, s_Particles;
++	static const char *const s_apColors[] = {"неон", "радуга", "огонь"};
++	static const char *const s_apParticles[] = {"нет", "искры", "звёзды", "снег", "сердечки"};
++	Cycle(Left, &s_Color, &g_Config.m_ClVisColor, "Цвет", s_apColors, 3);
++	Cycle(Right, &s_Particles, &g_Config.m_ClVisParticles, "Частицы", s_apParticles, 5);
++	for(size_t i = 0; i < std::size(s_aVisuals); i++)
++	{
++		CUIRect Box, Reader;
++		Next(i < 8 ? Left : Right, 22.0f);
++		Row.VSplitLeft(Row.w * 0.5f, &Box, &Reader);
++		if(DoButton_CheckBox(s_aVisuals[i].m_pValue, s_aVisuals[i].m_pName, *s_aVisuals[i].m_pValue, &Box))
++			*s_aVisuals[i].m_pValue ^= 1;
++		KeyRow(Reader, s_aVisuals[i].m_pCommand, &s_aReaders[i], &s_aClears[i]);
++	}
++}
+diff --git a/src/game/client/components/myvisuals.cpp b/src/game/client/components/myvisuals.cpp
+new file mode 100644
+index 0000000..abc448b
+--- /dev/null
++++ b/src/game/client/components/myvisuals.cpp
+@@ -0,0 +1,556 @@
++#include "myvisuals.h"
++
++#include <base/math.h>
++
++#include <engine/client.h>
++#include <engine/graphics.h>
++#include <engine/shared/config.h>
++
++#include <game/client/animstate.h>
++#include <game/client/gameclient.h>
++#include <game/collision.h>
++
++#include <algorithm>
++
++void CMyVisuals::OnReset()
++{
++	m_aTee[0] = STee();
++	m_aTee[1] = STee();
++	m_vParticles.clear();
++	m_Shake = 0.0f;
++	m_Path.clear();
++	for(bool &Frozen : m_aWasFrozen)
++		Frozen = false;
++	m_aSwingTick[0] = m_aSwingTick[1] = -1000;
++	m_aSeenAttack[0] = m_aSeenAttack[1] = -1;
++	m_AledTime = m_ComboTime = -10.0f;
++	m_Combo = 0;
++}
++
++void CMyVisuals::OnDeath(vec2 Pos)
++{
++	if(!g_Config.m_ClVisDeath)
++		return;
++	const ColorRGBA White(1.0f, 1.0f, 1.0f, 0.95f);
++	Add(Pos, vec2(0, 0), 0.6f, 45.0f, Color(1, 0.0f, 0.95f), 7);
++	Add(Pos, vec2(0, 0), 0.9f, 70.0f, Color(0, 0.5f, 0.7f), 7);
++	Add(Pos, vec2(0, 0), 0.7f, 260.0f, Color(1, 0.3f, 0.9f), 9); // pillar of light
++	for(int k = 0; k < 36; k++)
++		Add(Pos, direction(2.0f * pi * k / 36) * random_float(150.0f, 520.0f), random_float(0.5f, 1.0f), 10.0f, Color(k % 2, k * 0.03f, 1.0f), 0);
++	for(int k = 0; k < 8; k++)
++		Add(Pos, direction(2.0f * pi * k / 8 + random_float(-0.3f, 0.3f)), 0.35f, random_float(70.0f, 130.0f), Color(1, 0.0f, 1.0f), 5);
++	for(int k = 0; k < 10; k++)
++		Add(Pos + vec2(random_float(-30.0f, 30.0f), 0), vec2(random_float(-30.0f, 30.0f), -random_float(60.0f, 160.0f)), random_float(0.9f, 1.6f), 8.0f, Color(k % 2, k * 0.1f, 0.9f), 1);
++	Add(Pos, vec2(0, -70.0f), 1.6f, 16.0f, White, 8); // the soul
++}
++
++vec2 CMyVisuals::ShakeOffset() const
++{
++	if(!g_Config.m_ClVisShake || m_Shake <= 0.0f)
++		return vec2(0, 0);
++	const float Time = Client()->LocalTime();
++	return vec2(std::sin(Time * 71.0f), std::cos(Time * 89.0f)) * m_Shake;
++}
++
++// stars in two parallax layers, only where there is no solid block
++void CMyVisuals::DrawSpace(float Delta)
++{
++	const CScreenRect Screen = Graphics()->GetScreen();
++	const vec2 Camera = GameClient()->m_Camera.m_Center;
++	const float Time = Client()->LocalTime();
++	const float x0 = Screen.m_TopLeft.x, y0 = Screen.m_TopLeft.y;
++	const float x1 = Screen.m_BottomRight.x, y1 = Screen.m_BottomRight.y;
++	for(int Layer = 0; Layer < 2; Layer++)
++	{
++		const float Parallax = Layer == 0 ? 0.8f : 0.5f;
++		const float Cell = Layer == 0 ? 90.0f : 130.0f;
++		const vec2 Shift = Camera * Parallax;
++		for(int y = (int)std::floor((y0 - Shift.y) / Cell); y * Cell + Shift.y < y1; y++)
++			for(int x = (int)std::floor((x0 - Shift.x) / Cell); x * Cell + Shift.x < x1; x++)
++			{
++				const unsigned Hash = ((unsigned)x * 73856093u) ^ ((unsigned)y * 19349663u) ^ ((unsigned)Layer * 83492791u);
++				const vec2 Pos = vec2(x * Cell + Hash % 83, y * Cell + (Hash >> 8) % 79) + Shift;
++				if(Collision()->CheckPoint(Pos))
++					continue;
++				const float Twinkle = 0.55f + 0.45f * std::sin(Time * 2.0f + (Hash % 628) / 100.0f);
++				const float Size = 1.5f + (Hash >> 16) % 3 + Layer;
++				const ColorRGBA C(0.75f, 0.85f, 1.0f, 0.8f * Twinkle);
++				vec2 Streak = m_CameraSpeed * (0.05f * (1.0f - Parallax));
++				if(length(Streak) > 60.0f)
++					Streak = normalize(Streak) * 60.0f;
++				if(length(Streak) > Size)
++					Segment(Pos, Pos + Streak, Size, C);
++				else
++				{
++					Segment(Pos - vec2(Size, 0), Pos + vec2(Size, 0), 1.5f, C);
++					Segment(Pos - vec2(0, Size), Pos + vec2(0, Size), 1.5f, C);
++				}
++			}
++	}
++	// meteors
++	if(random_float() < Delta * 0.7f)
++		Add(vec2(random_float(x0, x1), y0), vec2(random_float(250.0f, 500.0f), random_float(250.0f, 420.0f)), 1.4f, 3.0f, ColorRGBA(0.7f, 0.85f, 1.0f, 0.9f), 6);
++}
++
++// lights up the edges of blocks around a tee
++void CMyVisuals::DrawMapGlow(int Tee, vec2 Pos)
++{
++	const float Radius = 190.0f;
++	const int cx = (int)(Pos.x / 32.0f), cy = (int)(Pos.y / 32.0f);
++	auto Solid = [&](int x, int y) { return Collision()->CheckPoint(x * 32.0f + 16.0f, y * 32.0f + 16.0f); };
++	for(int y = cy - 6; y <= cy + 6; y++)
++		for(int x = cx - 6; x <= cx + 6; x++)
++		{
++			const float Near = 1.0f - distance(Pos, vec2(x * 32.0f + 16.0f, y * 32.0f + 16.0f)) / Radius;
++			if(Near <= 0.0f || !Solid(x, y))
++				continue;
++			const vec2 A(x * 32.0f, y * 32.0f), B = A + vec2(32, 0), Cc = A + vec2(32, 32), Dd = A + vec2(0, 32);
++			const std::pair<vec2, vec2> aEdges[4] = {{A, B}, {B, Cc}, {Dd, Cc}, {A, Dd}};
++			const bool aOpen[4] = {!Solid(x, y - 1), !Solid(x + 1, y), !Solid(x, y + 1), !Solid(x - 1, y)};
++			for(int e = 0; e < 4; e++)
++			{
++				if(!aOpen[e])
++					continue;
++				Segment(aEdges[e].first, aEdges[e].second, 10.0f, Color(Tee, x * 0.03f, 0.2f * Near));
++				Segment(aEdges[e].first, aEdges[e].second, 2.5f, Color(Tee, x * 0.03f, 0.9f * Near));
++			}
++		}
++}
++
++// rotating rune circle under the SwapFly / HangFly spot
++void CMyVisuals::DrawMagicCircle(vec2 Center)
++{
++	const float Time = Client()->LocalTime();
++	const float Pulse = 3.0f * std::sin(Time * 3.0f);
++	for(int Ring = 0; Ring < 3; Ring++)
++	{
++		const float Radius = 70.0f + Ring * 28.0f + Pulse;
++		const float Turn = Time * (Ring % 2 ? -0.7f : 0.5f);
++		Circle(Center, Radius, 9.0f, Color(Ring % 2, Ring * 0.2f, 0.1f));
++		Circle(Center, Radius, 2.0f, Color(Ring % 2, Ring * 0.2f, 0.75f));
++		const int Runes = 8 + Ring * 4;
++		for(int k = 0; k < Runes; k++)
++		{
++			const vec2 Out = direction(Turn + 2.0f * pi * k / Runes);
++			const vec2 Side(-Out.y, Out.x);
++			const vec2 Base = Center + Out * (Radius + 9.0f);
++			Segment(Base - Side * 4.0f, Base + Out * (k % 3 * 3.0f), 2.0f, Color(0, k * 0.1f, 0.8f));
++			Segment(Base + Out * (k % 3 * 3.0f), Base + Side * 4.0f, 2.0f, Color(0, k * 0.1f, 0.8f));
++		}
++	}
++	for(int k = 0; k < 6; k++) // hexagram
++	{
++		const vec2 a = Center + direction(Time * 0.5f + 2.0f * pi * k / 6) * (70.0f + Pulse);
++		const vec2 b = Center + direction(Time * 0.5f + 2.0f * pi * (k + 2) / 6) * (70.0f + Pulse);
++		Segment(a, b, 2.0f, Color(1, k * 0.1f, 0.55f));
++	}
++}
++
++// electric arc between the player and the dummy
++void CMyVisuals::DrawLink(vec2 From, vec2 To)
++{
++	const float Length = distance(From, To);
++	if(Length < 20.0f || Length > 450.0f)
++		return;
++	const vec2 Dir = (To - From) / Length;
++	const vec2 Side(-Dir.y, Dir.x);
++	const float Strength = 1.0f - Length / 600.0f;
++	for(int Arc = 0; Arc < 2; Arc++)
++	{
++		vec2 Last = From;
++		for(int i = 1; i <= 12; i++)
++		{
++			const float f = i / 12.0f;
++			const float Jitter = random_float(-9.0f, 9.0f) * std::sin(pi * f);
++			const vec2 Point = mix(From, To, f) + Side * Jitter;
++			Segment(Last, Point, 8.0f, Color(Arc, f, 0.14f * Strength));
++			Segment(Last, Point, 1.8f, Color(Arc, f, 0.9f * Strength));
++			Last = Point;
++		}
++	}
++	if(random_float() < 0.3f)
++		Add(mix(From, To, random_float()), direction(random_float(0.0f, 2.0f * pi)) * 120.0f, 0.35f, 6.0f, ColorRGBA(1, 1, 1, 0.9f), 0);
++}
++
++ColorRGBA CMyVisuals::Color(int Tee, float Shift, float Alpha) const
++{
++	const float Time = Client()->LocalTime();
++	const float Wave = 0.5f + 0.5f * std::sin(Time * 2.0f + Shift * 6.0f);
++	if(g_Config.m_ClVisColor == 1) // rainbow
++	{
++		const float Hue = Time * 0.25f + Shift + Tee * 0.5f;
++		ColorRGBA Result = color_cast<ColorRGBA>(ColorHSLA(Hue - std::floor(Hue), 1.0f, 0.62f));
++		Result.a = Alpha;
++		return Result;
++	}
++	if(g_Config.m_ClVisColor == 2) // fire
++		return ColorRGBA(1.0f, 0.25f + 0.55f * Wave, 0.05f, Alpha);
++	// neon: teal for the player, purple for the dummy
++	if(Tee == 0)
++		return ColorRGBA(0.15f, 1.0f, 0.6f + 0.4f * Wave, Alpha);
++	return ColorRGBA(0.65f + 0.35f * Wave, 0.35f, 1.0f, Alpha);
++}
++
++void CMyVisuals::Segment(vec2 From, vec2 To, float Width, ColorRGBA Color)
++{
++	if(distance(From, To) < 0.01f)
++		return;
++	const vec2 Dir = normalize(To - From);
++	const vec2 Side = vec2(-Dir.y, Dir.x) * (Width / 2.0f);
++	Graphics()->SetColor(Color.r, Color.g, Color.b, Color.a);
++	const IGraphics::CFreeformItem Item(From - Side, From + Side, To - Side, To + Side);
++	Graphics()->QuadsDrawFreeform(&Item, 1);
++}
++
++void CMyVisuals::Circle(vec2 Center, float Radius, float Width, ColorRGBA Color, float Start, float Sweep)
++{
++	const int Steps = std::max(3, (int)(32 * Sweep));
++	for(int i = 0; i < Steps; i++)
++	{
++		const float a = Start + 2.0f * pi * Sweep * i / Steps;
++		const float b = Start + 2.0f * pi * Sweep * (i + 1) / Steps;
++		Segment(Center + direction(a) * Radius, Center + direction(b) * Radius, Width, Color);
++	}
++}
++
++void CMyVisuals::Add(vec2 Pos, vec2 Vel, float Life, float Size, ColorRGBA Color, int Shape)
++{
++	if(m_vParticles.size() < 900)
++		m_vParticles.push_back({Pos, Vel, 0.0f, Life, Size, Color, Shape});
++}
++
++void CMyVisuals::DrawParticle(const SParticle &P)
++{
++	const float Left = 1.0f - P.m_Age / P.m_Life;
++	ColorRGBA C = P.m_Color;
++	C.a *= Left;
++	const float S = P.m_Size;
++	if(P.m_Shape == 0)
++		Segment(P.m_Pos, P.m_Pos - P.m_Vel * 0.06f, S * 0.5f, C);
++	else if(P.m_Shape == 1 || P.m_Shape == 2)
++	{
++		const int Rays = P.m_Shape == 1 ? 2 : 3;
++		for(int i = 0; i < Rays; i++)
++		{
++			const vec2 D = direction(i * pi / Rays + P.m_Age * 2.0f) * S;
++			Segment(P.m_Pos - D, P.m_Pos + D, 2.0f, C);
++		}
++	}
++	else if(P.m_Shape == 3)
++	{
++		vec2 Last(0, 0);
++		for(int i = 0; i <= 16; i++)
++		{
++			const float t = 2.0f * pi * i / 16;
++			const float x = 16 * std::pow(std::sin(t), 3.0f);
++			const float y = -(13 * std::cos(t) - 5 * std::cos(2 * t) - 2 * std::cos(3 * t) - std::cos(4 * t));
++			const vec2 Point = P.m_Pos + vec2(x, y) * (S / 16.0f);
++			if(i > 0)
++				Segment(Last, Point, 2.0f, C);
++			Last = Point;
++		}
++	}
++	else if(P.m_Shape == 6) // meteor
++	{
++		Segment(P.m_Pos, P.m_Pos - P.m_Vel * 0.18f, S * 2.5f, ColorRGBA(C.r, C.g, C.b, C.a * 0.2f));
++		Segment(P.m_Pos, P.m_Pos - P.m_Vel * 0.1f, S, C);
++	}
++	else if(P.m_Shape == 4) // growing ring, flattened under the feet
++	{
++		const float R = S * (1.0f + 2.0f * P.m_Age / P.m_Life);
++		for(int i = 0; i < 24; i++)
++		{
++			const vec2 a = direction(2.0f * pi * i / 24) * R;
++			const vec2 b = direction(2.0f * pi * (i + 1) / 24) * R;
++			Segment(P.m_Pos + vec2(a.x, a.y * 0.4f), P.m_Pos + vec2(b.x, b.y * 0.4f), 3.0f, C);
++		}
++	}
++	else if(P.m_Shape == 7) // round shock wave
++	{
++		const float R = S * (0.5f + 3.0f * P.m_Age / P.m_Life);
++		Circle(P.m_Pos, R, 12.0f * Left, ColorRGBA(C.r, C.g, C.b, C.a * 0.3f));
++		Circle(P.m_Pos, R, 2.5f, C);
++	}
++	else if(P.m_Shape == 8) // soul: glowing orb with a halo and a wavy tail
++	{
++		const vec2 Sway(std::sin(P.m_Age * 9.0f) * 8.0f, 0.0f);
++		const vec2 At = P.m_Pos + Sway;
++		for(int k = 0; k < 4; k++)
++			Circle(At, S * (0.3f + k * 0.28f), 6.0f, ColorRGBA(0.7f, 0.9f, 1.0f, C.a * (0.5f - k * 0.1f)));
++		Circle(At + vec2(0, -S * 1.6f), S * 0.7f, 2.0f, ColorRGBA(1.0f, 0.85f, 0.3f, C.a));
++		vec2 Last = At + vec2(0, S);
++		for(int k = 1; k <= 6; k++)
++		{
++			const vec2 Point = At + vec2(std::sin(P.m_Age * 12.0f + k) * 6.0f, S + k * 8.0f);
++			Segment(Last, Point, 7.0f - k, ColorRGBA(0.7f, 0.9f, 1.0f, C.a * (1.0f - k / 7.0f)));
++			Last = Point;
++		}
++	}
++	else if(P.m_Shape == 10) // crack: a fixed jagged line that fades
++	{
++		vec2 Last = P.m_Pos;
++		const vec2 Side(-P.m_Vel.y, P.m_Vel.x);
++		for(int i = 1; i <= 5; i++)
++		{
++			const vec2 Point = P.m_Pos + P.m_Vel * (S * i / 5.0f) + Side * (((i * 13 + (int)S) % 5 - 2) * 6.0f);
++			Segment(Last, Point, 9.0f, ColorRGBA(C.r, C.g, C.b, C.a * 0.3f));
++			Segment(Last, Point, 2.0f, C);
++			Last = Point;
++		}
++	}
++	else if(P.m_Shape == 9) // pillar of light
++	{
++		const vec2 Top = P.m_Pos - vec2(0, S);
++		Segment(P.m_Pos, Top, 46.0f * Left, ColorRGBA(C.r, C.g, C.b, C.a * 0.25f));
++		Segment(P.m_Pos, Top, 16.0f * Left, C);
++		Segment(P.m_Pos, Top, 5.0f * Left, ColorRGBA(1.0f, 1.0f, 1.0f, C.a));
++	}
++	else // lightning bolt from the hit point, jitters every frame
++	{
++		vec2 Last = P.m_Pos;
++		for(int i = 1; i <= 4; i++)
++		{
++			const vec2 Jitter(random_float(-9.0f, 9.0f), random_float(-9.0f, 9.0f));
++			const vec2 Point = P.m_Pos + P.m_Vel * (S * i / 4.0f) + Jitter;
++			Segment(Last, Point, 7.0f * Left, ColorRGBA(C.r, C.g, C.b, C.a * 0.35f));
++			Segment(Last, Point, 2.0f, ColorRGBA(1.0f, 1.0f, 1.0f, C.a));
++			Last = Point;
++		}
++	}
++}
++
++void CMyVisuals::OnRender()
++{
++	if(Client()->State() != IClient::STATE_ONLINE)
++		return;
++
++	const float Time = Client()->LocalTime();
++	const float Delta = std::min(Client()->RenderFrameTime(), 0.1f);
++
++	const CScreenRect Screen = Graphics()->GetScreen();
++	Graphics()->MapScreenToInterface(GameClient()->m_Camera.m_Center.x, GameClient()->m_Camera.m_Center.y, GameClient()->m_Camera.m_Zoom);
++	const vec2 Camera = GameClient()->m_Camera.m_Center;
++	if(Delta > 0.0f)
++		m_CameraSpeed = mix(m_CameraSpeed, distance(Camera, m_LastCamera) < 200.0f ? (Camera - m_LastCamera) / Delta : vec2(0, 0), std::min(1.0f, Delta * 8.0f));
++	m_LastCamera = Camera;
++	m_Shake = std::max(0.0f, m_Shake - Delta * 18.0f);
++
++	Graphics()->BlendNormal();
++	if(g_Config.m_ClVisSpace)
++	{
++		const CScreenRect World = Graphics()->GetScreen();
++		Graphics()->TextureClear();
++		Graphics()->QuadsBegin();
++		Graphics()->SetColor(0.01f, 0.0f, 0.07f, 0.4f);
++		const IGraphics::CQuadItem Quad(World.m_TopLeft.x, World.m_TopLeft.y, World.Size().x, World.Size().y);
++		Graphics()->QuadsDrawTL(&Quad, 1);
++		Graphics()->QuadsEnd();
++	}
++
++	EpicSky(Delta);
++
++	for(int i = 0; i < 2; i++)
++	{
++		STee &Tee = m_aTee[i];
++		const int Id = GameClient()->m_aLocalIds[i];
++		if(!g_Config.m_ClVisGhost || Id < 0 || !GameClient()->m_Snap.m_aCharacters[Id].m_Active || (i == 1 && !Client()->DummyConnected()))
++		{
++			Tee.m_Ghost.clear();
++			continue;
++		}
++		const auto &Data = GameClient()->m_aClients[Id];
++		Tee.m_GhostTimer += Delta;
++		if(Tee.m_GhostTimer >= 0.07f)
++		{
++			Tee.m_GhostTimer = 0.0f;
++			Tee.m_Ghost.push_back(Data.m_RenderPos);
++			if(Tee.m_Ghost.size() > 6)
++				Tee.m_Ghost.pop_front();
++		}
++		for(size_t k = 0; k < Tee.m_Ghost.size(); k++)
++			if(distance(Tee.m_Ghost[k], Data.m_RenderPos) > 20.0f)
++				RenderTools()->RenderTee(CAnimState::GetIdle(), &Data.m_RenderInfo, EMOTE_NORMAL, direction(Data.m_RenderCur.m_Angle / 256.0f), Tee.m_Ghost[k], 0.07f + 0.055f * k);
++	}
++
++	Graphics()->TextureClear();
++	Graphics()->BlendAdditive();
++	Graphics()->QuadsBegin();
++	if(g_Config.m_ClVisSpace)
++		DrawSpace(Delta);
++	EpicGlow(Delta);
++	{
++		const CAutoFly &Spot = GameClient()->m_AutoFly;
++		if(g_Config.m_ClVisCircle && (Spot.Type() == CAutoFly::TYPE_SWAP || Spot.Type() == CAutoFly::TYPE_HANG))
++			DrawMagicCircle(Spot.Target());
++	}
++
++	for(int i = 0; i < 2; i++)
++	{
++		STee &Tee = m_aTee[i];
++		const int Id = GameClient()->m_aLocalIds[i];
++		if(Id < 0 || !GameClient()->m_Snap.m_aCharacters[Id].m_Active || (i == 1 && !Client()->DummyConnected()))
++		{
++			Tee = STee();
++			continue;
++		}
++		const auto &Data = GameClient()->m_aClients[Id];
++		const vec2 Pos = Data.m_RenderPos;
++
++		if(g_Config.m_ClVisMap)
++			DrawMapGlow(i, Pos);
++
++		if(!Tee.m_Trail.empty() && distance(Tee.m_Trail.back(), Pos) > 200.0f)
++			Tee.m_Trail.clear();
++		if(Tee.m_Trail.empty() || distance(Tee.m_Trail.back(), Pos) > 4.0f)
++			Tee.m_Trail.push_back(Pos);
++		else if(Tee.m_Trail.size() > 1)
++			Tee.m_Trail.pop_front(); // fades away while standing
++		while((int)Tee.m_Trail.size() > g_Config.m_ClAutoflyTrailLength)
++			Tee.m_Trail.pop_front();
++
++		if(g_Config.m_ClVisTrails)
++		{
++			for(size_t k = 1; k < Tee.m_Trail.size(); k++)
++			{
++				const float f = (float)k / Tee.m_Trail.size();
++				const float Shift = k * 0.012f;
++				Segment(Tee.m_Trail[k - 1], Tee.m_Trail[k], 4.0f + 14.0f * f, Color(i, Shift, 0.16f * f));
++				Segment(Tee.m_Trail[k - 1], Tee.m_Trail[k], 1.0f + 3.0f * f, Color(i, Shift, 0.9f * f));
++				Segment(Tee.m_Trail[k - 1], Tee.m_Trail[k], 1.2f * f, ColorRGBA(1.0f, 1.0f, 1.0f, 0.55f * f));
++			}
++			if(random_float() < Delta * 20.0f && length(Data.m_Predicted.m_Vel) > 3.0f)
++				Add(Pos, direction(random_float(0.0f, 2.0f * pi)) * 70.0f, 0.5f, 6.0f, Color(i, random_float(), 0.9f), 0);
++		}
++
++		if(g_Config.m_ClVisAura)
++		{
++			const float Pulse = 2.0f * std::sin(Time * 3.0f + i * pi);
++			for(int k = 0; k < 4; k++)
++				Circle(Pos, 22.0f + k * 5.0f + Pulse, 6.0f, Color(i, 0.0f, 0.14f - k * 0.03f));
++			Circle(Pos, 30.0f + Pulse, 2.5f, Color(i, 0.3f, 0.85f), Time * 4.0f, 0.22f);
++			Circle(Pos, 30.0f + Pulse, 2.5f, Color(i, 0.6f, 0.85f), Time * 4.0f + pi, 0.22f);
++		}
++
++		if(g_Config.m_ClVisWings)
++		{
++			const float Flap = std::sin(Time * (length(Data.m_Predicted.m_Vel) > 3.0f ? 14.0f : 4.0f)) * 0.35f;
++			for(int Side : {-1, 1})
++				for(int k = 0; k < 4; k++)
++				{
++					const float Angle = -0.7f + k * 0.28f + Flap;
++					const vec2 Tip(Side * std::cos(Angle) * (48.0f - k * 6.0f), std::sin(Angle) * (48.0f - k * 6.0f));
++					Segment(Pos + vec2(Side * 12.0f, 0), Pos + vec2(Side * 12.0f, 0) + Tip, 6.0f - k, Color(i, k * 0.05f, 0.6f));
++				}
++		}
++
++		if(g_Config.m_ClVisHalo)
++		{
++			const vec2 Head = Pos + vec2(0, -40.0f + 2.0f * std::sin(Time * 3.0f));
++			for(int k = 0; k < 24; k++)
++			{
++				const vec2 a = direction(2.0f * pi * k / 24);
++				const vec2 b = direction(2.0f * pi * (k + 1) / 24);
++				Segment(Head + vec2(a.x * 18.0f, a.y * 5.0f), Head + vec2(b.x * 18.0f, b.y * 5.0f), 3.0f, ColorRGBA(1.0f, 0.85f, 0.3f, 0.9f));
++			}
++		}
++
++		if(g_Config.m_ClVisHook && Data.m_Predicted.m_HookState > HOOK_IDLE)
++		{
++			const vec2 Tip = Data.m_Predicted.m_HookPos;
++			Segment(Pos, Tip, 14.0f, Color(i, 0.0f, 0.18f));
++			Segment(Pos, Tip, 4.0f, Color(i, 0.2f, 0.8f));
++			for(int k = 0; k < 3; k++)
++			{
++				const float f = std::fmod(Time * 1.8f + k / 3.0f, 1.0f);
++				Circle(mix(Pos, Tip, f), 4.0f, 4.0f, ColorRGBA(1.0f, 1.0f, 1.0f, 0.8f));
++			}
++		}
++
++		// hammer swing: lightning and a ring
++		const bool NewAttack = Tee.m_AttackTick >= 0 && Data.m_RenderCur.m_AttackTick != Tee.m_AttackTick;
++		Tee.m_AttackTick = Data.m_RenderCur.m_AttackTick;
++		if(g_Config.m_ClVisHammer && NewAttack && Data.m_RenderCur.m_Weapon == WEAPON_HAMMER)
++		{
++			const vec2 Hit = Pos + direction(Data.m_RenderCur.m_Angle / 256.0f) * 30.0f;
++			for(int k = 0; k < 6; k++)
++				Add(Hit, direction(random_float(0.0f, 2.0f * pi)), 0.22f, random_float(35.0f, 70.0f), Color(i, 0.0f, 1.0f), 5);
++			Add(Hit, vec2(0, 0), 0.3f, 20.0f, Color(i, 0.0f, 0.9f), 4);
++		}
++		if(g_Config.m_ClVisBlast && NewAttack && Data.m_RenderCur.m_Weapon == WEAPON_HAMMER)
++		{
++			const vec2 Hit = Pos + direction(Data.m_RenderCur.m_Angle / 256.0f) * 30.0f;
++			Add(Hit, vec2(0, 0), 0.5f, 34.0f, Color(i, 0.4f, 0.8f), 7);
++			for(int k = 0; k < 14; k++)
++				Add(Hit, direction(2.0f * pi * k / 14 + random_float(-0.2f, 0.2f)) * random_float(180.0f, 380.0f), 0.45f, 8.0f, Color(i, k * 0.05f, 1.0f), 0);
++			m_Shake = 3.5f;
++		}
++
++		// jump wave
++		const int Jumped = Data.m_Predicted.m_Jumped;
++		if(g_Config.m_ClVisJump && (Jumped & 1) && !(Tee.m_Jumped & 1))
++			Add(Pos + vec2(0, 14.0f), vec2(0, 0), 0.4f, 16.0f, Color(i, 0.0f, 0.9f), 4);
++		Tee.m_Jumped = Jumped;
++
++		// particles behind the tee
++		const int Style = g_Config.m_ClVisParticles;
++		Tee.m_Spawn += Delta * (Style == 3 ? 10.0f : 18.0f);
++		while(Tee.m_Spawn >= 1.0f)
++		{
++			Tee.m_Spawn -= 1.0f;
++			if(Style == 0)
++				continue;
++			const vec2 Offset(random_float(-22.0f, 22.0f), random_float(-18.0f, 18.0f));
++			vec2 Vel(random_float(-25.0f, 25.0f), random_float(-25.0f, 25.0f));
++			ColorRGBA C = Color(i, random_float(0.0f, 0.3f), 0.9f);
++			if(Style == 3) // snow falls
++			{
++				Vel.y = random_float(30.0f, 60.0f);
++				C = ColorRGBA(0.85f, 0.93f, 1.0f, 0.9f);
++			}
++			else if(Style == 4) // hearts float up
++			{
++				Vel.y = -random_float(25.0f, 50.0f);
++				C = ColorRGBA(1.0f, 0.3f, 0.55f, 0.9f);
++			}
++			const int Shape = Style == 1 ? 0 : (Style == 2 ? 1 : (Style == 3 ? 2 : 3));
++			Add(Pos + Offset, Shape == 0 ? Vel * 4.0f : Vel, random_float(0.5f, 1.2f), random_float(5.0f, 9.0f), C, Shape);
++		}
++	}
++
++	if(g_Config.m_ClVisLink && Client()->DummyConnected())
++	{
++		const int A = GameClient()->m_aLocalIds[0], B = GameClient()->m_aLocalIds[1];
++		if(A >= 0 && B >= 0 && GameClient()->m_Snap.m_aCharacters[A].m_Active && GameClient()->m_Snap.m_aCharacters[B].m_Active)
++			DrawLink(GameClient()->m_aClients[A].m_RenderPos, GameClient()->m_aClients[B].m_RenderPos);
++	}
++
++	for(auto &P : m_vParticles)
++	{
++		P.m_Age += Delta;
++		if(P.m_Shape != 5 && P.m_Shape != 10)
++			P.m_Pos += P.m_Vel * Delta;
++		if(P.m_Age < P.m_Life)
++			DrawParticle(P);
++	}
++	m_vParticles.erase(std::remove_if(m_vParticles.begin(), m_vParticles.end(), [](const SParticle &P) { return P.m_Age >= P.m_Life; }), m_vParticles.end());
++
++	// target of the flight
++	const CAutoFly &Fly = GameClient()->m_AutoFly;
++	if(Fly.Type() != CAutoFly::TYPE_OFF && g_Config.m_ClAutoflyMarker)
++	{
++		const vec2 Target = Fly.Target();
++		const int Id = GameClient()->m_aLocalIds[g_Config.m_ClDummy];
++		const bool Arrived = Id >= 0 && distance(GameClient()->m_aClients[Id].m_RenderPos, Target) < 80.0f;
++		const ColorRGBA C = Arrived ? ColorRGBA(0.2f, 1.0f, 0.5f, 0.95f) : ColorRGBA(1.0f, 0.15f, 0.25f, 0.95f);
++		const float Radius = 24.0f + (Arrived ? 4.0f : 1.5f) * std::sin(Time * 6.0f);
++		for(int k = 0; k < 3; k++)
++			Circle(Target, Radius, 3.0f, C, Time * 2.0f + k * 2.0f * pi / 3.0f, 0.22f);
++		Segment(Target - vec2(7, 0), Target + vec2(7, 0), 3.0f, C);
++		Segment(Target - vec2(0, 7), Target + vec2(0, 7), 3.0f, C);
++	}
++
++	Graphics()->QuadsEnd();
++	Graphics()->BlendNormal();
++	EpicText();
++	Graphics()->MapScreen(Screen);
++}
+diff --git a/src/game/client/components/myvisuals.h b/src/game/client/components/myvisuals.h
+new file mode 100644
+index 0000000..3faffba
+--- /dev/null
++++ b/src/game/client/components/myvisuals.h
+@@ -0,0 +1,73 @@
++#ifndef GAME_CLIENT_COMPONENTS_MYVISUALS_H
++#define GAME_CLIENT_COMPONENTS_MYVISUALS_H
++
++#include <base/color.h>
++#include <base/vmath.h>
++
++#include <game/client/component.h>
++
++#include <deque>
++#include <vector>
++
++// cosmetic effects for the player and the dummy, visible only on this client
++class CMyVisuals : public CComponent
++{
++public:
++	int Sizeof() const override { return sizeof(*this); }
++	void OnReset() override;
++	void OnRender() override;
++	void OnDeath(vec2 Pos); // death animation for any tee
++	vec2 ShakeOffset() const; // camera shake after hammer blasts
++
++private:
++	struct SParticle
++	{
++		vec2 m_Pos, m_Vel;
++		float m_Age, m_Life, m_Size;
++		ColorRGBA m_Color;
++		int m_Shape; // 0 spark, 1 star, 2 snow, 3 heart, 4 ring, 5 lightning
++	};
++	struct STee
++	{
++		std::deque<vec2> m_Trail;
++		int m_AttackTick = -1;
++		int m_Jumped = 0;
++		float m_Spawn = 0.0f;
++		std::deque<vec2> m_Ghost; // recent positions for the ghost copies
++		float m_GhostTimer = 0.0f;
++	};
++
++	ColorRGBA Color(int Tee, float Shift, float Alpha) const;
++	void Segment(vec2 From, vec2 To, float Width, ColorRGBA Color);
++	void Circle(vec2 Center, float Radius, float Width, ColorRGBA Color, float Start = 0.0f, float Sweep = 1.0f);
++	void Add(vec2 Pos, vec2 Vel, float Life, float Size, ColorRGBA Color, int Shape);
++	void DrawParticle(const SParticle &P);
++
++	void DrawSpace(float Delta);
++	// the big effects, myvisuals_epic.cpp
++	void EpicSky(float Delta); // normal blending, behind everything
++	void EpicGlow(float Delta); // additive
++	void EpicText();
++	void IceShard(vec2 Pos);
++
++	std::deque<vec2> m_Path; // way of the pair, for the dragons
++	bool m_aWasFrozen[64] = {};
++	int m_aSwingTick[2] = {-1000, -1000};
++	int m_aSeenAttack[2] = {-1, -1};
++	float m_AledTime = -10.0f;
++	vec2 m_AledPos = vec2(0, 0);
++	int m_Combo = 0;
++	float m_ComboTime = -10.0f;
++	float m_SkyFlash = 0.0f;
++	void DrawMapGlow(int Tee, vec2 Pos);
++	void DrawMagicCircle(vec2 Center);
++	void DrawLink(vec2 From, vec2 To);
++
++	float m_Shake = 0.0f;
++	vec2 m_LastCamera = vec2(0, 0);
++	vec2 m_CameraSpeed = vec2(0, 0);
++	STee m_aTee[2];
++	std::vector<SParticle> m_vParticles;
++};
++
++#endif
+diff --git a/src/game/client/components/myvisuals_epic.cpp b/src/game/client/components/myvisuals_epic.cpp
+new file mode 100644
+index 0000000..79e8f30
+--- /dev/null
++++ b/src/game/client/components/myvisuals_epic.cpp
+@@ -0,0 +1,267 @@
++#include "myvisuals.h"
++
++#include <base/math.h>
++
++#include <engine/client.h>
++#include <engine/graphics.h>
++#include <engine/shared/config.h>
++#include <engine/textrender.h>
++
++#include <game/client/gameclient.h>
++#include <game/client/prediction/entities/character.h>
++
++#include <algorithm>
++
++void CMyVisuals::IceShard(vec2 Pos)
++{
++	for(int k = 0; k < 26; k++)
++		Add(Pos, direction(random_float(0.0f, 2.0f * pi)) * random_float(90.0f, 420.0f), random_float(0.4f, 0.9f), random_float(7.0f, 13.0f), ColorRGBA(0.6f, 0.9f, 1.0f, 1.0f), k % 3 == 0 ? 2 : 0);
++	Add(Pos, vec2(0, 0), 0.45f, 34.0f, ColorRGBA(0.6f, 0.9f, 1.0f, 0.9f), 7);
++}
++
++// darkness, rain and distant lightning
++void CMyVisuals::EpicSky(float Delta)
++{
++	m_SkyFlash = std::max(0.0f, m_SkyFlash - Delta * 3.0f);
++	if(!g_Config.m_ClVisStorm)
++		return;
++	const CScreenRect World = Graphics()->GetScreen();
++	const vec2 Size = World.Size();
++	Graphics()->TextureClear();
++	Graphics()->QuadsBegin();
++	Graphics()->SetColor(0.02f, 0.03f, 0.08f, 0.45f - 0.3f * m_SkyFlash);
++	const IGraphics::CQuadItem Dark(World.m_TopLeft.x, World.m_TopLeft.y, Size.x, Size.y);
++	Graphics()->QuadsDrawTL(&Dark, 1);
++	const float Time = Client()->LocalTime();
++	for(int k = 0; k < 140; k++)
++	{
++		const float x = World.m_TopLeft.x + std::fmod(k * 137.53f + Time * 90.0f, Size.x);
++		const float y = World.m_TopLeft.y + std::fmod(k * 71.17f + Time * (900.0f + k % 7 * 60.0f), Size.y);
++		Segment(vec2(x, y), vec2(x + 5.0f, y + 26.0f), 1.5f, ColorRGBA(0.65f, 0.75f, 1.0f, 0.35f));
++	}
++	Graphics()->QuadsEnd();
++	if(random_float() < Delta * 0.35f)
++	{
++		m_SkyFlash = 1.0f;
++		Add(vec2(random_float(World.m_TopLeft.x, World.m_BottomRight.x), World.m_TopLeft.y), vec2(random_float(-0.3f, 0.3f), 1.0f), 0.25f, random_float(200.0f, 420.0f), ColorRGBA(0.6f, 0.7f, 1.0f, 0.9f), 5);
++	}
++}
++
++void CMyVisuals::EpicGlow(float Delta)
++{
++	const float Time = Client()->LocalTime();
++	const int Tick = Client()->GameTick(g_Config.m_ClDummy);
++
++	// local tees: position, frozen state, hammer swings
++	int aId[2] = {-1, -1};
++	vec2 aPos[2];
++	for(int i = 0; i < 2; i++)
++	{
++		const int Id = GameClient()->m_aLocalIds[i];
++		if(Id < 0 || !GameClient()->m_Snap.m_aCharacters[Id].m_Active || (i == 1 && !Client()->DummyConnected()))
++			continue;
++		aId[i] = Id;
++		aPos[i] = GameClient()->m_aClients[Id].m_RenderPos;
++		const auto &Cur = GameClient()->m_aClients[Id].m_RenderCur;
++		if(m_aSeenAttack[i] >= 0 && Cur.m_AttackTick != m_aSeenAttack[i] && Cur.m_Weapon == WEAPON_HAMMER)
++		{
++			m_aSwingTick[i] = Tick;
++			m_Combo = Time - m_ComboTime < 2.5f ? m_Combo + 1 : 1;
++			m_ComboTime = Time;
++			if(g_Config.m_ClVisStorm) // a bolt from the sky into the hit
++			{
++				m_SkyFlash = 1.0f;
++				Add(aPos[i] - vec2(0, 450.0f), vec2(0, 1.0f), 0.18f, 450.0f, ColorRGBA(0.75f, 0.8f, 1.0f, 1.0f), 5);
++			}
++		}
++		m_aSeenAttack[i] = Cur.m_AttackTick;
++	}
++
++	// ice, cracks and the aled moment for every tee
++	for(int Id = 0; Id < 64; Id++)
++	{
++		if(!GameClient()->m_Snap.m_aCharacters[Id].m_Active)
++		{
++			m_aWasFrozen[Id] = false;
++			continue;
++		}
++		const int Own = Id == aId[0] ? 0 : (Id == aId[1] ? 1 : -1);
++		bool Frozen = GameClient()->m_aClients[Id].m_FreezeEnd != 0;
++		if(Own >= 0)
++			if(CCharacter *pChar = GameClient()->m_PredictedWorld.GetCharacterById(Id))
++				Frozen = pChar->m_FreezeTime > 0;
++		const vec2 Pos = GameClient()->m_aClients[Id].m_RenderPos;
++		if(Frozen && g_Config.m_ClVisIce)
++		{
++			vec2 Last = Pos + direction(0.0f) * 30.0f;
++			for(int k = 1; k <= 6; k++)
++			{
++				const vec2 Point = Pos + direction(2.0f * pi * k / 6) * (k % 2 ? 40.0f : 30.0f);
++				Segment(Last, Point, 3.0f, ColorRGBA(0.55f, 0.85f, 1.0f, 0.9f));
++				Segment(Pos, Point, 12.0f, ColorRGBA(0.3f, 0.6f, 1.0f, 0.13f));
++				Segment(Pos, Point, 1.5f, ColorRGBA(0.8f, 0.95f, 1.0f, 0.5f));
++				Last = Point;
++			}
++		}
++		if(Frozen && !m_aWasFrozen[Id] && g_Config.m_ClVisTear)
++		{
++			// ripples and a glowing crack where the freeze was entered
++			for(int k = 0; k < 3; k++)
++				Add(Pos, vec2(0, 0), 0.35f + k * 0.18f, 22.0f + k * 16.0f, ColorRGBA(0.7f, 0.35f, 1.0f, 0.8f), 7);
++			for(int k = 0; k < 6; k++)
++				Add(Pos, direction(random_float(0.0f, 2.0f * pi)), 1.2f, random_float(40.0f, 110.0f), ColorRGBA(0.75f, 0.45f, 1.0f, 0.9f), 10);
++		}
++		if(!Frozen && m_aWasFrozen[Id])
++		{
++			if(g_Config.m_ClVisIce)
++				IceShard(Pos);
++			// unfrozen right after an own hammer swing nearby: that was an aled
++			for(int i = 0; i < 2; i++)
++				if(aId[i] >= 0 && aId[i] != Id && Tick - m_aSwingTick[i] >= 0 && Tick - m_aSwingTick[i] < 12 && distance(aPos[i], Pos) < 130.0f)
++				{
++					m_AledTime = Time;
++					m_AledPos = Pos;
++					if(g_Config.m_ClVisAnime)
++						m_Shake = 6.0f;
++					break;
++				}
++		}
++		m_aWasFrozen[Id] = Frozen;
++	}
++
++	// anime frame: speed lines rushing to the hit and a flash
++	const float Since = Time - m_AledTime;
++	if(g_Config.m_ClVisAnime && Since >= 0.0f && Since < 0.7f)
++	{
++		const float Left = 1.0f - Since / 0.7f;
++		for(int k = 0; k < 70; k++)
++		{
++			const vec2 Dir = direction(2.0f * pi * k / 70 + (k * 7 % 11) * 0.02f);
++			const float Near = 130.0f + (k * 37 % 90) + Since * 120.0f;
++			Segment(m_AledPos + Dir * Near, m_AledPos + Dir * 900.0f, 2.0f + k % 4, ColorRGBA(1.0f, 1.0f, 1.0f, 0.55f * Left));
++		}
++		Circle(m_AledPos, 30.0f + Since * 400.0f, 14.0f * Left, ColorRGBA(1.0f, 0.95f, 0.7f, 0.8f * Left));
++	}
++
++	if(aId[0] < 0)
++	{
++		m_Path.clear();
++		return;
++	}
++	const int Active = g_Config.m_ClDummy && aId[1] >= 0 ? 1 : 0;
++	const vec2 Center = aId[1] >= 0 && distance(aPos[0], aPos[1]) < 300.0f ? (aPos[0] + aPos[1]) * 0.5f : aPos[Active];
++
++	// two dragons that wind around the way of the pair
++	if(!m_Path.empty() && distance(m_Path.back(), Center) > 300.0f)
++		m_Path.clear();
++	if(m_Path.empty() || distance(m_Path.back(), Center) > 6.0f)
++		m_Path.push_back(Center);
++	while(m_Path.size() > 80)
++		m_Path.pop_front();
++	if(g_Config.m_ClVisDragons)
++		for(int Dragon = 0; Dragon < 2; Dragon++)
++		{
++			const int Length = 40;
++			vec2 Last(0, 0);
++			for(int k = 0; k <= Length; k++)
++			{
++				// position along the path, the head is at k == Length
++				const int Index = (int)m_Path.size() - 1 - (Length - k);
++				const vec2 Base = m_Path[std::max(0, Index)];
++				const float Phase = Time * 4.0f - (Length - k) * 0.22f + Dragon * pi;
++				const vec2 Point = Base + vec2(std::cos(Phase) * 62.0f, std::sin(Phase) * 48.0f);
++				const float f = (float)k / Length;
++				if(k > 0)
++				{
++					Segment(Last, Point, 6.0f + 16.0f * f, Color(Dragon, f * 0.5f, 0.14f * f));
++					Segment(Last, Point, 1.0f + 6.0f * f, Color(Dragon, f * 0.5f, 0.9f * f));
++					if(k % 5 == 0) // spikes
++					{
++						const vec2 Along = distance(Last, Point) > 0.1f ? normalize(Point - Last) : vec2(1, 0);
++						Segment(Point, Point + vec2(-Along.y, Along.x) * (7.0f + 9.0f * f) - Along * 8.0f, 2.5f, Color(Dragon, f, f));
++					}
++				}
++				Last = Point;
++				if(k == Length) // horns and eye
++				{
++					const vec2 Heading = direction(Phase + pi / 2.0f);
++					const vec2 Side(-Heading.y, Heading.x);
++					Segment(Point, Point - Heading * 16.0f + Side * 12.0f, 3.0f, Color(Dragon, 0.2f, 1.0f));
++					Segment(Point, Point - Heading * 16.0f - Side * 12.0f, 3.0f, Color(Dragon, 0.2f, 1.0f));
++					Circle(Point + Heading * 3.0f, 3.0f, 4.0f, ColorRGBA(1.0f, 1.0f, 0.8f, 1.0f));
++				}
++			}
++		}
++
++	// the longer the flight goes on, the wilder it gets
++	const int Level = Time - m_ComboTime < 2.5f ? std::min(3, m_Combo / 8) : 0;
++	if(g_Config.m_ClVisCombo && Level > 0)
++	{
++		if(random_float() < Delta * 25.0f * Level)
++			Add(Center + vec2(random_float(-50.0f, 50.0f), random_float(-30.0f, 60.0f)), vec2(random_float(-40.0f, 40.0f), -random_float(80.0f, 220.0f)), random_float(0.3f, 0.8f), 8.0f, ColorRGBA(1.0f, 0.35f * Level, 0.1f, 0.95f), 0);
++		if(Level >= 2)
++			Circle(Center, 75.0f + 6.0f * std::sin(Time * 8.0f), 3.0f, ColorRGBA(1.0f, 0.5f, 0.1f, 0.8f), Time * 3.0f, 0.7f);
++		if(Level >= 3 && random_float() < Delta * 9.0f)
++			Add(Center, direction(random_float(0.0f, 2.0f * pi)), 0.2f, random_float(120.0f, 260.0f), ColorRGBA(0.6f, 0.8f, 1.0f, 1.0f), 5);
++	}
++
++	if(g_Config.m_ClVisPhoenix)
++	{
++		const vec2 Root = aPos[Active];
++		const float Flap = std::sin(Time * 6.0f) * 0.3f;
++		for(int Side : {-1, 1})
++			for(int k = 0; k < 9; k++)
++			{
++				const float Angle = -1.0f + k * 0.2f + Flap;
++				const float Length = 110.0f - k * 8.0f;
++				const vec2 Mid = Root + vec2(Side * std::cos(Angle) * Length * 0.6f, std::sin(Angle) * Length * 0.6f - 8.0f);
++				const vec2 Tip = Root + vec2(Side * std::cos(Angle + 0.25f) * Length, std::sin(Angle + 0.25f) * Length);
++				const ColorRGBA Fire(1.0f, 0.2f + k * 0.08f, 0.05f, 0.75f);
++				Segment(Root + vec2(Side * 10.0f, 0), Mid, 9.0f - k * 0.7f, Fire);
++				Segment(Mid, Tip, 5.0f - k * 0.4f, Fire);
++				if(random_float() < Delta * 3.0f)
++					Add(Tip, vec2(Side * 20.0f, -random_float(20.0f, 90.0f)), 0.6f, 6.0f, Fire, 0);
++			}
++	}
++
++	if(g_Config.m_ClVisPlanets)
++	{
++		const ColorRGBA aPlanet[3] = {ColorRGBA(0.3f, 0.7f, 1.0f, 0.95f), ColorRGBA(1.0f, 0.55f, 0.2f, 0.95f), ColorRGBA(0.8f, 0.35f, 1.0f, 0.95f)};
++		for(int p = 0; p < 3; p++)
++		{
++			const float Radius = 90.0f + p * 34.0f;
++			const float Angle = Time * (2.2f - p * 0.5f) + p * 2.1f;
++			auto Orbit = [&](float a) { return Center + vec2(std::cos(a) * Radius, std::sin(a) * Radius * (0.35f + p * 0.12f)); };
++			for(int k = 1; k <= 18; k++)
++				Segment(Orbit(Angle - k * 0.06f), Orbit(Angle - (k - 1) * 0.06f), 7.0f * (1.0f - k / 19.0f), ColorRGBA(aPlanet[p].r, aPlanet[p].g, aPlanet[p].b, 0.6f * (1.0f - k / 19.0f)));
++			for(float r = 2.0f; r <= 8.0f + p; r += 2.0f)
++				Circle(Orbit(Angle), r, 3.0f, aPlanet[p]);
++		}
++	}
++}
++
++void CMyVisuals::EpicText()
++{
++	const float Time = Client()->LocalTime();
++	const float Since = Time - m_AledTime;
++	if(g_Config.m_ClVisAnime && Since >= 0.0f && Since < 0.9f)
++	{
++		const float Size = 52.0f + 40.0f * std::max(0.0f, 1.0f - Since * 6.0f);
++		const float Width = TextRender()->TextWidth(Size, "ALED!", -1, -1.0f);
++		TextRender()->TextColor(1.0f, 0.85f, 0.2f, std::min(1.0f, (0.9f - Since) * 3.0f));
++		TextRender()->Text(m_AledPos.x - Width / 2.0f, m_AledPos.y - 120.0f, Size, "ALED!", -1.0f);
++	}
++	if(g_Config.m_ClVisCombo && m_Combo >= 8 && Time - m_ComboTime < 2.5f)
++	{
++		const int Id = GameClient()->m_aLocalIds[g_Config.m_ClDummy];
++		if(Id >= 0)
++		{
++			char aBuf[32];
++			str_format(aBuf, sizeof(aBuf), "COMBO x%d", m_Combo);
++			const vec2 Pos = GameClient()->m_aClients[Id].m_RenderPos;
++			TextRender()->TextColor(1.0f, 0.55f, 0.15f, 0.95f);
++			TextRender()->Text(Pos.x + 50.0f, Pos.y - 60.0f, 26.0f, aBuf, -1.0f);
++		}
++	}
++	TextRender()->TextColor(TextRender()->DefaultTextColor());
++}
+diff --git a/src/game/client/gameclient.cpp b/src/game/client/gameclient.cpp
+index 368e25d..f19fc28 100644
+--- a/src/game/client/gameclient.cpp
++++ b/src/game/client/gameclient.cpp
+@@ -142,6 +142,8 @@ void CGameClient::OnConsoleInit()
+ 					      &m_Particles.m_RenderTrailExtra,
+ 					      &m_Items,
+ 					      &m_Ghost,
++					      &m_AutoFly,
++					      &m_MyVisuals,
+ 					      &m_Players,
+ 					      &m_MapLayersForeground,
+ 					      &m_Particles.m_RenderExplosions,
+@@ -178,6 +180,7 @@ void CGameClient::OnConsoleInit()
+ 						  &m_Emoticon,
+ 						  &m_ImportantAlert,
+ 						  &m_Menus,
++						  &m_AutoFly, // takes the mouse (free camera) and arrows (SwapFly / HangFly)
+ 						  &m_Controls,
+ 						  &m_TouchControls,
+ 						  &m_Binds});
+@@ -521,6 +524,7 @@ void CGameClient::OnDummySwap()
+ 	const int PrevDummyFire = m_DummyInput.m_Fire;
+ 	m_DummyInput = m_Controls.m_aInputData[!g_Config.m_ClDummy];
+ 	m_Controls.m_aInputData[g_Config.m_ClDummy].m_Fire = PrevDummyFire;
++	m_AutoFly.OnDummySwap();
+ 	m_IsDummySwapping = 1;
+ }
+ 
+@@ -528,13 +532,18 @@ int CGameClient::OnSnapInput(int *pData, bool Dummy, bool Force)
+ {
+ 	if(!Dummy)
+ 	{
+-		return m_Controls.SnapInput(pData);
++		const int Size = m_Controls.SnapInput(pData);
++		return m_AutoFly.OverrideMain(pData, Size);
+ 	}
+ 	if(m_aLocalIds[!g_Config.m_ClDummy] < 0)
+ 	{
+ 		return 0;
+ 	}
+ 
++	int AutoFlySize = 0;
++	if(m_AutoFly.OverrideDummy(pData, &AutoFlySize))
++		return AutoFlySize;
++
+ 	if(!g_Config.m_ClDummyHammer)
+ 	{
+ 		if(m_DummyFire != 0)
+@@ -1465,6 +1474,7 @@ void CGameClient::ProcessEvents()
+ 		{
+ 			const CNetEvent_Death *pEvent = (const CNetEvent_Death *)Item.m_pData;
+ 			m_Effects.PlayerDeath(vec2(pEvent->m_X, pEvent->m_Y), pEvent->m_ClientId, Alpha);
++			m_MyVisuals.OnDeath(vec2(pEvent->m_X, pEvent->m_Y));
+ 		}
+ 		else if(Item.m_Type == NETEVENTTYPE_SOUNDWORLD)
+ 		{
+diff --git a/src/game/client/gameclient.h b/src/game/client/gameclient.h
+index 257bf13..61b5605 100644
+--- a/src/game/client/gameclient.h
++++ b/src/game/client/gameclient.h
+@@ -28,6 +28,8 @@
+ #include <game/teamscore.h>
+ 
+ // components
++#include "components/autofly.h"
++#include "components/myvisuals.h"
+ #include "components/background.h"
+ #include "components/binds.h"
+ #include "components/broadcast.h"
+@@ -170,6 +172,8 @@ public:
+ 	CImportantAlert m_ImportantAlert;
+ 	CDebugHud m_DebugHud;
+ 	CControls m_Controls;
++	CAutoFly m_AutoFly;
++	CMyVisuals m_MyVisuals;
+ 	CEffects m_Effects;
+ 	CScoreboard m_Scoreboard;
+ 	CStatboard m_Statboard;
+diff --git a/src/game/client/prediction/entities/character.h b/src/game/client/prediction/entities/character.h
+index 7937fb9..a5a4827 100644
+--- a/src/game/client/prediction/entities/character.h
++++ b/src/game/client/prediction/entities/character.h
+@@ -76,6 +76,7 @@ public:
+ 	bool SameTeam(int ClientId);
+ 	bool m_NinjaJetpack;
+ 	int m_FreezeTime;
++	int ReloadTimer() const { return m_ReloadTimer; }
+ 	bool m_FrozenLastTick;
+ 	vec2 m_PrevPos;
+ 	vec2 m_PrevPrevPos;
